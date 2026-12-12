@@ -1,0 +1,133 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # If SalesUp.zip was uploaded through the GitHub website, replace the
+      # project files with its contents (everything except .github/), commit,
+      # and build that. Uploading a new SalesUp.zip repeats this.
+      - name: Unpack uploaded SalesUp.zip
+        id: unpack
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ ! -f SalesUp.zip ]; then echo "No SalesUp.zip"; exit 0; fi
+          rm -rf /tmp/new && mkdir /tmp/new
+          unzip -q SalesUp.zip -d /tmp/new
+          # Accept a zip with or without a single top-level folder
+          src=/tmp/new
+          if [ ! -f "$src/pubspec.yaml" ]; then
+            src="$(dirname "$(find /tmp/new -maxdepth 2 -name pubspec.yaml | head -1)")"
+          fi
+          [ -f "$src/pubspec.yaml" ] || { echo "pubspec.yaml not found in zip"; exit 1; }
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          rm -rf "$src/.github"
+          cp -a "$src/." .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack SalesUp.zip" || echo "Nothing to commit"
+          git push
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      # Same signing key on every build so updates install over each other
+      # (temporary until the Phase 7 release keystore).
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: salesup-debug-keystore-v1
+
+      - name: Android project
+        run: bash tool/ensure_android.sh
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Generate code (Drift, localization)
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          flutter gen-l10n
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Export database schema snapshot
+        continue-on-error: true
+        run: dart run drift_dev make-migrations
+
+      - name: Name the APK
+        id: apk
+        run: |
+          version=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          tag="v${version}-build.${{ github.run_number }}"
+          file="SalesUp-${version}-build${{ github.run_number }}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$file"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SalesUp-apk
+          path: ${{ steps.apk.outputs.file }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-project-files
+          path: |
+            android/
+            drift_schemas/
+            !android/.gradle/
+            !android/app/build/
+          if-no-files-found: ignore
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.apk.outputs.tag }}
+          target_commitish: ${{ steps.unpack.outputs.sha }}
+          name: SalesUp ${{ steps.apk.outputs.version }} (build ${{ github.run_number }})
+          files: ${{ steps.apk.outputs.file }}
+          make_latest: true
+          body: |
+            SalesUp ${{ steps.apk.outputs.version }}, build ${{ github.run_number }} (commit ${{ steps.unpack.outputs.sha }}).
+
+            Install: download the .apk on your phone and open it (allow "Install unknown apps" for your browser or Files app).
+            See README "Install on a phone".
