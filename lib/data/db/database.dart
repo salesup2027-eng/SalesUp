@@ -1,5 +1,9 @@
 import 'package:drift/drift.dart';
 
+// Used by the generated database.g.dart (column client defaults).
+import '../../core/clock.dart';
+import '../../core/ids.dart';
+
 import 'seed.dart';
 import 'tables.dart';
 
