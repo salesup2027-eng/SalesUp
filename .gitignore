@@ -1,0 +1,22 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+.DS_Store
+
+# Generated (CI regenerates these: build_runner + gen-l10n)
+*.g.dart
+lib/l10n/gen/
+
+# Android secrets / local
+android/key.properties
+*.jks
+*.keystore
+android/local.properties

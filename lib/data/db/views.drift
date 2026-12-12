@@ -1,0 +1,18 @@
+import 'tables.dart';
+
+-- Customers J/K/L and ledger stats (docs/02). Excel: COUNTIF / MAXIFS /
+-- MINIFS(Next Follow-up, Status <> "Closed").
+CREATE VIEW v_customer_stats AS
+SELECT c.id AS id,
+  COUNT(i.id) AS total_contacts,
+  MIN(i.occurred_on) AS first_contact,
+  MAX(i.occurred_on) AS last_contact,
+  MIN(CASE WHEN s.code <> 'CLOSED' THEN i.next_follow_up END) AS next_follow_up,
+  SUM(CASE WHEN s.code <> 'CLOSED' THEN 1 ELSE 0 END) AS open_items,
+  SUM(CASE WHEN o.code = 'ORDER_CONFIRMED' THEN 1 ELSE 0 END) AS orders_confirmed
+FROM customers c
+LEFT JOIN interactions i ON i.customer_id = c.id AND i.deleted_at IS NULL
+LEFT JOIN lookups s ON s.id = i.status_id
+LEFT JOIN lookups o ON o.id = i.outcome_id
+WHERE c.deleted_at IS NULL
+GROUP BY c.id;

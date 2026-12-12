@@ -1,0 +1,82 @@
+import 'package:drift/drift.dart';
+
+import '../../core/ids.dart';
+import '../repositories/settings_repository.dart';
+import 'database.dart';
+
+/// Lookup seed rows from the workbook's hidden Lists sheet:
+/// (type, code, English, Arabic, isSystem).
+const List<(String, String, String, String, bool)> lookupSeed = [
+  ('contact_type', 'PHONE_CALL', 'Phone Call', 'مكالمة هاتفية', false),
+  ('contact_type', 'WHATSAPP', 'WhatsApp', 'واتساب', false),
+  ('contact_type', 'SITE_VISIT', 'Site Visit', 'زيارة موقع', false),
+  ('contact_type', 'OFFICE_VISIT', 'Office Visit', 'زيارة مكتب', false),
+  ('contact_type', 'EMAIL', 'Email', 'بريد إلكتروني', false),
+  ('contact_type', 'MEETING', 'Meeting', 'اجتماع', false),
+  ('contact_type', 'SMS', 'SMS', 'رسالة نصية', false),
+  ('outcome', 'INTERESTED', 'Interested', 'مهتم', false),
+  ('outcome', 'QUOTATION_SENT', 'Quotation Sent', 'تم إرسال عرض سعر', true),
+  ('outcome', 'ORDER_CONFIRMED', 'Order Confirmed', 'تم تأكيد الطلب', true),
+  ('outcome', 'PAYMENT_FOLLOW_UP', 'Payment Follow-up', 'متابعة الدفع', false),
+  ('outcome', 'COMPLAINT', 'Complaint', 'شكوى', true),
+  ('outcome', 'SERVICE_REQUEST', 'Service Request', 'طلب خدمة', false),
+  ('outcome', 'NO_ANSWER', 'No Answer', 'لا يوجد رد', false),
+  ('outcome', 'NOT_INTERESTED', 'Not Interested', 'غير مهتم', false),
+  ('outcome', 'CALL_BACK_LATER', 'Call Back Later', 'معاودة الاتصال لاحقاً', false),
+  ('status', 'OPEN', 'Open', 'مفتوح', true),
+  ('status', 'IN_PROGRESS', 'In Progress', 'قيد التنفيذ', false),
+  ('status', 'CLOSED', 'Closed', 'مغلق', true),
+  ('category', 'GENSETS', 'Gensets', 'مولدات', false),
+  ('category', 'SOLAR', 'Solar', 'طاقة شمسية', false),
+  ('category', 'TRACTORS', 'Tractors', 'جرارات', false),
+  ('category', 'SPARE_PARTS', 'Spare Parts', 'قطع غيار', false),
+  ('category', 'SERVICE', 'Service', 'خدمة وصيانة', false),
+  ('category', 'OTHER', 'Other', 'أخرى', false),
+  ('source', 'REFERRAL', 'Referral', 'توصية', false),
+  ('source', 'WALK_IN', 'Walk-in', 'زيارة مباشرة', false),
+  ('source', 'PHONE', 'Phone', 'هاتف', false),
+  ('source', 'SOCIAL_MEDIA', 'Social Media', 'وسائل التواصل', false),
+  ('source', 'EXHIBITION', 'Exhibition', 'معرض', false),
+  ('source', 'EXISTING_CLIENT', 'Existing Client', 'عميل حالي', false),
+];
+
+Future<void> seedDatabase(AppDatabase db) async {
+  final deviceId = newId();
+  DeviceIdHolder.value = deviceId;
+
+  final sortByType = <String, int>{};
+  await db.batch((b) {
+    b.insertAll(db.lookups, [
+      for (final (type, code, en, ar, system) in lookupSeed)
+        LookupsCompanion.insert(
+          type: type,
+          code: code,
+          labelEn: en,
+          labelAr: ar,
+          sort: Value(sortByType.update(type, (v) => v + 1, ifAbsent: () => 1)),
+          isSystem: Value(system),
+        ),
+    ]);
+    b.insertAll(db.appSettings, [
+      for (final e in settingDefaults.entries)
+        AppSettingsCompanion.insert(settingKey: e.key, settingValue: e.value),
+      AppSettingsCompanion.insert(
+          settingKey: SettingKeys.deviceId, settingValue: deviceId),
+    ]);
+  });
+}
+
+/// Loads (or creates) this installation's device id.
+Future<void> loadDeviceId(AppDatabase db) async {
+  final row = await (db.select(db.appSettings)
+        ..where((s) => s.settingKey.equals(SettingKeys.deviceId)))
+      .getSingleOrNull();
+  if (row != null) {
+    DeviceIdHolder.value = row.settingValue;
+    return;
+  }
+  final id = newId();
+  DeviceIdHolder.value = id;
+  await db.into(db.appSettings).insert(
+      AppSettingsCompanion.insert(settingKey: SettingKeys.deviceId, settingValue: id));
+}
