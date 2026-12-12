@@ -34,7 +34,7 @@ class CustomerTile extends StatelessWidget {
       c.code,
       if (c.company != null) c.company!,
       if (c.city != null) c.city!,
-      if (category != null) category,
+      ?category,
     ].join(' · ');
     final line2 = [
       if (c.phone != null) formatPhoneDisplay(c.phone),

@@ -1,4 +1,4 @@
-/// Customer code generation: prefix + zero-padded sequence (C-0001).
+// Customer code generation: prefix + zero-padded sequence (C-0001).
 
 String formatCustomerCode(String prefix, int seq, int digits) =>
     '$prefix${seq.toString().padLeft(digits, '0')}';

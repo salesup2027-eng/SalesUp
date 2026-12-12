@@ -192,7 +192,7 @@ ORDER BY $order''';
 
   Stream<List<String>> watchCities() => db
       .customSelect(
-        "SELECT DISTINCT city FROM customers WHERE deleted_at IS NULL "
+        'SELECT DISTINCT city FROM customers WHERE deleted_at IS NULL '
         "AND city IS NOT NULL AND city <> '' ORDER BY city COLLATE NOCASE",
         readsFrom: {db.customers},
       )
