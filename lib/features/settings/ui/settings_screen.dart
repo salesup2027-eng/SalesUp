@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_info.dart';
+import '../../../core/brand_mark.dart';
 import '../../../core/customer_code.dart';
 import '../../../core/dialogs.dart';
 import '../../../data/daos/lookups_dao.dart';
@@ -103,7 +104,7 @@ class SettingsScreen extends ConsumerWidget {
               const _EncryptionTile(),
               _Header(l.about),
               ListTile(
-                leading: const Icon(Icons.info_outline),
+                leading: const SalesUpMark(size: 32),
                 title: Text(l.appTitle),
                 subtitle: Text(l.version(appVersion)),
               ),

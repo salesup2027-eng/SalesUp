@@ -69,17 +69,24 @@ class CustomerFilterSheet extends ConsumerWidget {
             const SizedBox(height: 20),
             Text(l.sortBy, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
-            SegmentedButton<CustomerSort>(
-              segments: [
-                ButtonSegment(value: CustomerSort.name, label: Text(l.sortName)),
-                ButtonSegment(
-                    value: CustomerSort.lastContact, label: Text(l.sortLastContact)),
-                ButtonSegment(
-                    value: CustomerSort.nextFollowUp,
-                    label: Text(l.sortNextFollowUp)),
+            Row(
+              children: [
+                for (final (sort, icon, text) in [
+                  (CustomerSort.name, Icons.sort_by_alpha, l.sortName),
+                  (CustomerSort.lastContact, Icons.history, l.sortLastContact),
+                  (CustomerSort.nextFollowUp, Icons.event, l.sortNextFollowUp),
+                ]) ...[
+                  if (sort != CustomerSort.name) const SizedBox(width: 12),
+                  Expanded(
+                    child: SortTile(
+                      icon: icon,
+                      label: text,
+                      selected: filter.sort == sort,
+                      onTap: () => notifier.setSort(sort),
+                    ),
+                  ),
+                ],
               ],
-              selected: {filter.sort},
-              onSelectionChanged: (s) => notifier.setSort(s.first),
             ),
             const SizedBox(height: 20),
             Row(
@@ -96,6 +103,70 @@ class CustomerFilterSheet extends ConsumerWidget {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A large square choice tile (sort options): icon over label, whole tile
+/// tappable, filled with the brand colour when selected.
+class SortTile extends StatelessWidget {
+  const SortTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = selected ? scheme.onPrimary : scheme.onSurface;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? scheme.primary : scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: selected ? scheme.primary : scheme.outline,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 28, color: fg),
+                  const SizedBox(height: 8),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: fg,
+                          fontWeight: selected ? FontWeight.w700 : null,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

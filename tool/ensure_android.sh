@@ -4,6 +4,9 @@
 # Once android/ is committed this script does nothing.
 set -euo pipefail
 
+# Brand fonts (no-op when assets/fonts/ is already filled).
+bash "$(dirname "$0")/fetch_fonts.sh"
+
 if [ -f android/app/build.gradle.kts ] || [ -f android/app/build.gradle ]; then
   echo "android/ already present"
   exit 0
@@ -48,6 +51,61 @@ cat > android/app/src/main/res/values-ar/strings.xml <<'EOF'
     <string name="app_name">سيلز أب</string>
 </resources>
 EOF
+
+# SalesUp launcher icon: adaptive icon (Android 8+), brand green background,
+# follow-up loop mark as a vector foreground; also used as the Android 13
+# themed (monochrome) icon.
+res=android/app/src/main/res
+mkdir -p "$res/drawable" "$res/mipmap-anydpi-v26" "$res/values"
+cat > "$res/values/ic_launcher_background.xml" <<'EOF2'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0B6E4F</color>
+</resources>
+EOF2
+cat > "$res/drawable/ic_launcher_foreground.xml" <<'EOF2'
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="26"
+        android:translateY="26"
+        android:scaleX="0.4667"
+        android:scaleY="0.4667">
+        <path
+            android:pathData="M96,38 A44,44 0 1,0 100,72"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="12"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M84,30 L98,36 L96,20"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="12"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M60,82 L60,42 M44,56 L60,40 L76,56"
+            android:strokeColor="#E8A317"
+            android:strokeWidth="12"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
+EOF2
+for name in ic_launcher ic_launcher_round; do
+cat > "$res/mipmap-anydpi-v26/$name.xml" <<'EOF2'
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>
+EOF2
+done
 
 if grep -rq 'com.salesup.salesup' android; then
   echo "Package rename incomplete"; exit 1

@@ -1,7 +1,7 @@
 name: salesup
 description: SalesUp – offline customer follow-up for sales and after-sales teams.
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.10.0
@@ -30,6 +30,24 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # Brand fonts, downloaded by tool/fetch_fonts.sh (run by tool/ensure_android.sh).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
 
 # Build SQLite3MultipleCiphers instead of plain SQLite (database encryption).
 hooks:

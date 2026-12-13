@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/brand_mark.dart';
 import '../../../core/router.dart';
 import '../../../data/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -116,9 +117,18 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
-                child: Text(
-                  filter.isActive ? l.noResults : l.noCustomers,
-                  textAlign: TextAlign.center,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!filter.isActive) ...[
+                      const SalesUpMark(size: 72),
+                      const SizedBox(height: 16),
+                    ],
+                    Text(
+                      filter.isActive ? l.noResults : l.noCustomers,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
             );

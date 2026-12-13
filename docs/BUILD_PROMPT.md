@@ -24,6 +24,7 @@ WORKING RULES (apply to every phase)
 5. All user-visible text goes through localization from the start (English first, Arabic completed in Phase 7).
 6. Ask me before adding any package not listed above.
 7. Keep a CHANGELOG.md and a short README (how to build, how to install).
+8. Follow docs/BRANDING.md for every screen (colours, fonts, logo, square tile toggles, 48 px touch targets).
 
 PHASE 0 — DONE
 The workbook analysis, data model and feature spec are already written in /docs:
