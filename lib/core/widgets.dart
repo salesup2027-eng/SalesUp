@@ -101,4 +101,4 @@ class SkeletonBox extends StatelessWidget {
 
 /// Wraps a phone number so it always reads left-to-right, also inside
 /// Arabic text.
-String ltr(String s) => '⁦$s⁩';
+String ltr(String s) => '\u2066$s\u2069';
