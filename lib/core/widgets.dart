@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+
+import 'theme.dart';
+
+/// Brand icon square: mint background, brand icon, radius 12.
+class MintIconTile extends StatelessWidget {
+  const MintIconTile({
+    super.key,
+    required this.icon,
+    this.size = 48,
+    this.filled = false,
+  });
+
+  final IconData icon;
+  final double size;
+
+  /// Brand-filled (primary action) instead of mint.
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: filled ? scheme.primary : scheme.primaryContainer,
+        borderRadius: Radii.controlAll,
+      ),
+      alignment: Alignment.center,
+      child: Icon(
+        icon,
+        size: size / 2,
+        color: filled ? scheme.onPrimary : scheme.onPrimaryContainer,
+      ),
+    );
+  }
+}
+
+/// Empty state: mint icon tile, one sentence, one action.
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(Space.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MintIconTile(icon: icon, size: 64),
+            const SizedBox(height: Space.lg),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: Space.lg),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Fixed-size placeholder block shown while local data loads.
+class SkeletonBox extends StatelessWidget {
+  const SkeletonBox({super.key, this.height = 72, this.radius = Radii.card});
+
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+  }
+}
+
+/// Wraps a phone number so it always reads left-to-right, also inside
+/// Arabic text.
+String ltr(String s) => '⁦$s⁩';

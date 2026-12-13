@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/phone.dart';
+import '../../../core/theme.dart';
+import '../../../core/widgets.dart';
 import '../../../data/daos/customers_dao.dart';
 import '../../../l10n/gen/app_localizations.dart';
 
@@ -32,12 +34,11 @@ class CustomerTile extends StatelessWidget {
 
     final line1 = [
       c.code,
-      if (c.company != null) c.company!,
-      if (c.city != null) c.city!,
       ?category,
+      if (c.city != null) c.city!,
     ].join(' · ');
     final line2 = [
-      if (c.phone != null) formatPhoneDisplay(c.phone),
+      if (c.phone != null) ltr(formatPhoneDisplay(c.phone)),
       l.contactsCount(item.totalContacts),
       if (item.lastContact != null) l.lastContactOn(item.lastContact!),
     ].join(' · ');
@@ -45,7 +46,12 @@ class CustomerTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       isThreeLine: true,
-      leading: CircleAvatar(child: Text(_initials(c.name))),
+      minTileHeight: 72,
+      leading: CircleAvatar(
+        backgroundColor: theme.colorScheme.primaryContainer,
+        foregroundColor: theme.colorScheme.onPrimaryContainer,
+        child: Text(_initials(c.name)),
+      ),
       title: Row(
         children: [
           Expanded(
@@ -63,10 +69,12 @@ class CustomerTile extends StatelessWidget {
               children: [
                 Icon(Icons.event,
                     size: 18,
-                    color: overdue ? theme.colorScheme.error : theme.hintColor),
+                    color: overdue
+                        ? theme.colorScheme.error
+                        : theme.colorScheme.onSurfaceVariant),
                 Text(
                   item.nextFollowUp!,
-                  style: theme.textTheme.labelSmall?.copyWith(
+                  style: tabular(theme.textTheme.labelSmall).copyWith(
                     color: overdue ? theme.colorScheme.error : null,
                     fontWeight: overdue ? FontWeight.bold : null,
                   ),
@@ -84,19 +92,19 @@ class OverdueBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      margin: const EdgeInsetsDirectional.only(start: 8),
+      margin: const EdgeInsetsDirectional.only(start: Space.sm),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: scheme.error,
-        borderRadius: BorderRadius.circular(4),
+        color: dangerTint(scheme),
+        borderRadius: const BorderRadius.all(Radius.circular(6)),
       ),
       child: Text(
         AppLocalizations.of(context).overdue,
-        style: TextStyle(
-          color: scheme.onError,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-        ),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: scheme.error,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+            ),
       ),
     );
   }

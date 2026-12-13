@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/brand_mark.dart';
 import '../../../core/router.dart';
+import '../../../core/theme.dart';
+import '../../../core/widgets.dart';
 import '../../../data/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../providers/customers_providers.dart';
@@ -60,7 +61,6 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (_) => const CustomerFilterSheet(),
     );
   }
@@ -90,7 +90,7 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(64),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 8),
             child: SearchBar(
               controller: _search,
               hintText: l.searchCustomersHint,
@@ -100,6 +100,7 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
               trailing: [
                 if (filter.search.isNotEmpty)
                   IconButton(
+                    tooltip: l.clear,
                     icon: const Icon(Icons.clear),
                     onPressed: () {
                       _search.clear();
@@ -114,24 +115,23 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
       body: items.when(
         data: (list) {
           if (list.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!filter.isActive) ...[
-                      const SalesUpMark(size: 72),
-                      const SizedBox(height: 16),
-                    ],
-                    Text(
-                      filter.isActive ? l.noResults : l.noCustomers,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            );
+            return filter.isActive
+                ? EmptyState(
+                    icon: Icons.search_off,
+                    message: l.noResults,
+                    actionLabel: l.clearFilters,
+                    onAction: () {
+                      _search.clear();
+                      notifier.setSearch('');
+                      notifier.clearFilters();
+                    },
+                  )
+                : EmptyState(
+                    icon: Icons.groups_outlined,
+                    message: l.noCustomers,
+                    actionLabel: l.addCustomer,
+                    onAction: () => _openForm(),
+                  );
           }
           return ListView.separated(
             padding: const EdgeInsets.only(bottom: 96),
@@ -144,13 +144,17 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListView(
+          padding: const EdgeInsets.all(Space.lg),
+          children: const [
+            SkeletonBox(),
+            SizedBox(height: Space.md),
+            SkeletonBox(),
+            SizedBox(height: Space.md),
+            SkeletonBox(),
+          ],
+        ),
         error: (e, st) => Center(child: Text('$e')),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(),
-        icon: const Icon(Icons.person_add_alt_1),
-        label: Text(l.addCustomer),
       ),
     );
   }

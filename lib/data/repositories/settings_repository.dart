@@ -10,6 +10,7 @@ abstract final class SettingKeys {
   static const userName = 'user_name';
   static const defaultHandledBy = 'default_handled_by';
   static const language = 'language';
+  static const themeMode = 'theme_mode';
   static const deviceId = 'device_id';
   static const lastBackupAt = 'last_backup_at';
   static const nextLogNo = 'next_log_no';
@@ -45,6 +46,7 @@ const Map<String, String> settingDefaults = {
   SettingKeys.userName: '',
   SettingKeys.defaultHandledBy: '',
   SettingKeys.language: 'en',
+  SettingKeys.themeMode: 'system', // | light | dark
   SettingKeys.lastBackupAt: '',
   SettingKeys.nextLogNo: '1',
   SettingKeys.workingDays: '6,7,1,2,3,4', // Sat–Thu, Friday off
@@ -81,6 +83,7 @@ class AppSettingsData {
   }
 
   String get language => _raw[SettingKeys.language]!;
+  String get themeMode => _raw[SettingKeys.themeMode]!;
   Set<int> get workingDays {
     final s = parseWeekdaySet(_raw[SettingKeys.workingDays]!);
     return s.isEmpty ? defaultWorkingDays : s;

@@ -35,21 +35,48 @@
   "invalidPhone": "Not a valid phone number",
   "deleteCustomerTitle": "Delete customer?",
   "deleteCustomerBody": "{name} will be hidden from lists and reports. You can undo right after.",
-  "@deleteCustomerBody": {"placeholders": {"name": {"type": "String"}}},
+  "@deleteCustomerBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "customerDeleted": "Customer deleted",
   "customerSaved": "Customer saved",
   "undo": "Undo",
   "duplicatePhoneTitle": "Phone already used",
   "duplicatePhoneBody": "{name} ({code}) has the same phone number. Save anyway?",
-  "@duplicatePhoneBody": {"placeholders": {"name": {"type": "String"}, "code": {"type": "String"}}},
+  "@duplicatePhoneBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "saveAnyway": "Save anyway",
   "totalContacts": "Total contacts",
   "lastContact": "Last contact",
   "nextFollowUp": "Next follow-up",
   "contactsCount": "{count, plural, =0{No contacts} =1{1 contact} other{{count} contacts}}",
-  "@contactsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@contactsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lastContactOn": "Last {date}",
-  "@lastContactOn": {"placeholders": {"date": {"type": "String"}}},
+  "@lastContactOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "overdue": "OVERDUE",
   "noCustomers": "No customers yet. Tap \"Add customer\" to create the first one.",
   "noResults": "No customers match your search or filters.",
@@ -66,16 +93,102 @@
   "prefixByCategory": "Prefix by category",
   "prefixByCategoryHelp": "Use a different prefix per category, e.g. Gensets → G-",
   "codePreview": "Next code looks like {code}",
-  "@codePreview": {"placeholders": {"code": {"type": "String"}}},
+  "@codePreview": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "usesDefaultPrefix": "Default prefix",
   "security": "Security",
   "databaseEncrypted": "Database encrypted",
   "databaseNotEncrypted": "Database NOT encrypted",
   "cipherName": "Cipher: {cipher}",
-  "@cipherName": {"placeholders": {"cipher": {"type": "String"}}},
+  "@cipherName": {
+    "placeholders": {
+      "cipher": {
+        "type": "String"
+      }
+    }
+  },
   "about": "About",
   "version": "Version {version}",
-  "@version": {"placeholders": {"version": {"type": "String"}}},
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "startupError": "SalesUp could not open its database",
-  "notSet": "Not set"
+  "notSet": "Not set",
+  "navHome": "Home",
+  "navFollowUps": "Follow-ups",
+  "navReports": "Reports",
+  "add": "Add",
+  "wordmarkStart": "Sales",
+  "wordmarkEnd": "Up",
+  "greeting": "Welcome back, {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingNoName": "Welcome back",
+  "periodToday": "Today",
+  "periodWeek": "This week",
+  "periodMonth": "This month",
+  "choosePeriod": "Show figures for",
+  "followUpsDue": "Follow-ups due",
+  "newCustomers": "New customers",
+  "overdueLabel": "Overdue",
+  "upNext": "Up next",
+  "seeAll": "See all",
+  "noUpcoming": "No follow-ups scheduled yet. They will appear here when customers have a next follow-up date.",
+  "customersCount": "{count, plural, =0{No customers} =1{1 customer} other{{count} customers}}",
+  "@customersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "followUpsWeekCount": "{count, plural, =0{Nothing due this week} =1{1 due this week} other{{count} due this week}}",
+  "@followUpsWeekCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tileReportsSub": "By category, source and city",
+  "tileSettingsSub": "Language, theme, customer codes",
+  "noOverdue": "Nothing overdue. Well done.",
+  "noDueToday": "Nothing due today.",
+  "noDueThisWeek": "Nothing due this week.",
+  "viewCustomers": "View customers",
+  "byCategory": "Customers by category",
+  "bySource": "Customers by source",
+  "topCities": "Top cities",
+  "noReportData": "Reports appear once you add customers.",
+  "sortRecentlyAdded": "Recently added",
+  "sortOverdueFirst": "Overdue first",
+  "showCustomers": "{count, plural, =0{No customers} =1{Show 1 customer} other{Show {count} customers}}",
+  "@showCustomers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clear": "Clear",
+  "searchCity": "Search city",
+  "allCities": "All cities",
+  "theme": "Theme",
+  "themeSystem": "Follow phone",
+  "themeLight": "Light",
+  "themeDark": "Dark"
 }

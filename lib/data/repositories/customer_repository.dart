@@ -7,8 +7,31 @@ class CustomerRepository {
   final CustomersDao _dao;
   final SettingsRepository _settings;
 
-  Stream<List<CustomerListItem>> watchList(CustomerFilter filter) =>
-      _dao.watchList(filter);
+  Stream<List<CustomerListItem>> watchList(CustomerFilter filter,
+          {String? today}) =>
+      _dao.watchList(filter, today: today);
+
+  Stream<List<CustomerListItem>> watchByFollowUp(
+          {String? from, String? to, int? limit}) =>
+      _dao.watchByFollowUp(from: from, to: to, limit: limit);
+
+  Stream<DashboardCounts> watchDashboard({
+    required String today,
+    required String weekEnd,
+    required String periodFrom,
+    required String periodTo,
+  }) =>
+      _dao.watchDashboard(
+          today: today,
+          weekEnd: weekEnd,
+          periodFrom: periodFrom,
+          periodTo: periodTo);
+
+  Stream<List<NamedCount>> watchCountsByCategory() =>
+      _dao.watchCountsByLookup('category_id');
+  Stream<List<NamedCount>> watchCountsBySource() =>
+      _dao.watchCountsByLookup('source_id');
+  Stream<List<NamedCount>> watchTopCities() => _dao.watchTopCities();
 
   Stream<List<String>> watchCities() => _dao.watchCities();
 

@@ -122,8 +122,8 @@ void main() {
     expect(await names(const CustomerFilter(search: 'c-0001')), ['Osman Hassan']);
     expect(await names(const CustomerFilter(search: 'فاطمة')), ['فاطمة محمد']);
     expect(await names(const CustomerFilter(search: '%')), isEmpty);
-    expect(await names(CustomerFilter(categoryId: gensets)), ['Osman Hassan']);
-    expect(await names(CustomerFilter(sourceId: referral)), ['Osman Hassan']);
+    expect(await names(CustomerFilter(categoryIds: {gensets})), ['Osman Hassan']);
+    expect(await names(CustomerFilter(sourceIds: {referral})), ['Osman Hassan']);
     expect(await names(const CustomerFilter(city: 'Port Sudan')),
         ['Fatima Ali', 'فاطمة محمد']);
     expect(await repo.watchCities().first, ['Abu Hamad', 'Port Sudan']);

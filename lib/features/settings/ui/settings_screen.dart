@@ -57,6 +57,24 @@ class SettingsScreen extends ConsumerWidget {
                   },
                 ),
               ),
+              ListTile(
+                leading: const Icon(Icons.contrast),
+                title: Text(l.theme),
+                trailing: DropdownButton<String>(
+                  value: const ['system', 'light', 'dark'].contains(s.themeMode)
+                      ? s.themeMode
+                      : 'system',
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    DropdownMenuItem(value: 'system', child: Text(l.themeSystem)),
+                    DropdownMenuItem(value: 'light', child: Text(l.themeLight)),
+                    DropdownMenuItem(value: 'dark', child: Text(l.themeDark)),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) repo.set(SettingKeys.themeMode, v);
+                  },
+                ),
+              ),
               _Header(l.customerCodes),
               ListTile(
                 leading: const Icon(Icons.tag),

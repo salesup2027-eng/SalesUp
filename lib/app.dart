@@ -12,12 +12,20 @@ class SalesUpApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
-    final language = ref.watch(settingsProvider).value?.language ?? 'en';
+    final settings = ref.watch(settingsProvider).value;
+    final language = settings?.language ?? 'en';
+    final arabic = language == 'ar';
+    final themeMode = switch (settings?.themeMode) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      theme: buildTheme(Brightness.light, arabic: arabic),
+      darkTheme: buildTheme(Brightness.dark, arabic: arabic),
+      themeMode: themeMode,
       locale: Locale(language),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

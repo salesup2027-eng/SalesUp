@@ -8,11 +8,21 @@ class CustomerFilterNotifier extends Notifier<CustomerFilter> {
   CustomerFilter build() => const CustomerFilter();
 
   void setSearch(String value) => state = state.copyWith(search: value);
-  void setCategory(String? id) => state = state.copyWith(categoryId: () => id);
-  void setSource(String? id) => state = state.copyWith(sourceId: () => id);
+
+  void toggleCategory(String id) =>
+      state = state.copyWith(categoryIds: _toggle(state.categoryIds, id));
+
+  void toggleSource(String id) =>
+      state = state.copyWith(sourceIds: _toggle(state.sourceIds, id));
+
   void setCity(String? city) => state = state.copyWith(city: () => city);
   void setSort(CustomerSort sort) => state = state.copyWith(sort: sort);
-  void clearFilters() => state = CustomerFilter(search: state.search, sort: state.sort);
+
+  void clearFilters() =>
+      state = CustomerFilter(search: state.search, sort: state.sort);
+
+  static Set<String> _toggle(Set<String> s, String id) =>
+      s.contains(id) ? ({...s}..remove(id)) : {...s, id};
 }
 
 final customerFilterProvider =
@@ -21,7 +31,8 @@ final customerFilterProvider =
 
 final customersListProvider = StreamProvider<List<CustomerListItem>>((ref) {
   final filter = ref.watch(customerFilterProvider);
-  return ref.watch(customerRepositoryProvider).watchList(filter);
+  final today = ref.watch(todayProvider);
+  return ref.watch(customerRepositoryProvider).watchList(filter, today: today);
 });
 
 final citiesProvider = StreamProvider<List<String>>(

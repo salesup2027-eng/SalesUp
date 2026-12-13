@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 – Home, Navigation & Brand (2026-12-13)
+
+- New bottom bar: Home · Customers · centre "+" · Follow-ups · Reports (80 dp, mint pill, overdue badge on Follow-ups; mirrors in Arabic). Back on a tab returns to Home first.
+- Home dashboard: greeting and date, green summary card with period switch (Today / This week / This month: follow-ups due, new customers, overdue), Overdue / Today / This week chips, "Up next" list, shortcut tiles (Customers, Follow-ups, Reports, Settings).
+- Quick-add "+" (data-driven; opens New customer directly while it is the only action).
+- Follow-ups tab (Overdue · Today · This week from each customer's next follow-up date) and Reports tab (customers by category, source and top cities).
+- Customers: restyled rows (mint initials, tinted OVERDUE label, phone always left-to-right); filter sheet with chips (multi-select category and source, searchable city list, 5 sort options) and a sticky "Show N customers" button.
+- Settings moved behind the profile button on Home; new Theme setting (follow phone / light / dark).
+- Theme: exact brand colour roles (dark theme uses ink on green for contrast), cards, chips, sheets, circular "+"; Arabic typography (IBM Plex Sans Arabic everywhere, larger body, 1.6 line height); tabular figures; Western digits in Arabic.
+- Tests: period and follow-up bucket maths; Home renders counts; Home in Arabic at 320 dp with 130 % text has no overflow.
+
 ## 0.2.0 – Branding (2026-12-13)
 
 - SalesUp brand applied: green #0B6E4F / growth amber #E8A317 theme (light and dark), Space Grotesk titles, Inter text, IBM Plex Sans Arabic for Arabic (fonts bundled, SIL OFL).

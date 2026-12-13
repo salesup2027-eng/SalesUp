@@ -28,7 +28,11 @@ Amber is never text on light backgrounds. Status colour always comes with a word
 
 ## Shape and touch
 - Radius 12 for buttons, inputs, cards, toggles; 20 for sheets and dialogs; FAB 16.
-- Touch targets ≥ 48 px. Choice toggles are large square tiles (`SortTile` in the customers filter sheet): icon + label, whole tile tappable, filled brand green when selected. Reuse this pattern for other 2–4 option choices (e.g. status, AR/EN dictation toggle in Phase 2).
+- Touch targets ≥ 48 px. Navigation and actions = large tiles (Home shortcut tiles, quick-add sheet: 48 dp mint icon square + label). Choosing a value = chips (FilterChip for multi-select filters, ChoiceChip for sort) or a SegmentedButton for 2–3 fixed options (Follow-ups queues, AR/EN dictation in Phase 2). Never use big tiles to pick a value.
+- App shell: bottom bar (Home · Customers · centre "+" · Follow-ups · Reports), 80 dp, mint pill on the selected tab; the "+" opens the quick-add sheet (`lib/features/quick_add/quick_add.dart`; later phases append `QuickAction`s). Settings live behind the profile button on Home.
+- Only one gradient in the app: the Home summary card (`heroGradient`). Other cards are flat white with a 1 dp outline (CardTheme).
+- Numbers use tabular figures (`tabular()`); Arabic screens use Western digits 0–9 (`arabicNativeDigits` in main.dart).
+- RTL: only `EdgeInsetsDirectional` / `AlignmentDirectional` / `PositionedDirectional`; phone numbers wrapped with `ltr()`.
 - Icons: Material rounded/outlined line icons, `onSurface` or `primary`.
 
 ## Voice
