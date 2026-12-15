@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.2 – Call & WhatsApp (2026-12-15)
+
+- One-tap Call and WhatsApp buttons on every customer row with a phone (Customers and Follow-ups) and on the customer screen. Call opens the dialler; WhatsApp opens wa.me (app or browser). A message shows if the phone has no app for it.
+- Rows with call buttons show the next follow-up date in the details line.
+- New package: url_launcher.
+
+## 0.3.1 – Save bar fix (2026-12-15)
+
+- Customer form: the squashed floating Save button is replaced by a full-width Save bar pinned to the bottom, above the keyboard.
+
 ## 0.3.0 – Home, Navigation & Brand (2026-12-13)
 
 - New bottom bar: Home · Customers · centre "+" · Follow-ups · Reports (80 dp, mint pill, overdue badge on Follow-ups; mirrors in Arabic). Back on a tab returns to Home first.

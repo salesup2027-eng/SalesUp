@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/clock.dart';
+import '../../../core/contact_actions.dart';
 import '../../../core/dialogs.dart';
 import '../../../core/phone.dart';
 import '../../../data/daos/customers_dao.dart';
@@ -175,12 +176,38 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
           : Form(
               key: _formKey,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
                   InputDecorator(
                     decoration: InputDecoration(labelText: l.customerCode),
                     child: Text(_existing?.code ?? l.codeAssignedOnSave),
                   ),
+                  if (!_isNew && (_existing?.phone ?? '').isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.tonalIcon(
+                            key: const ValueKey('form-call'),
+                            onPressed: () =>
+                                callCustomer(context, _existing!.phone),
+                            icon: const Icon(Icons.call),
+                            label: Text(l.call),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton.tonalIcon(
+                            key: const ValueKey('form-whatsapp'),
+                            onPressed: () =>
+                                whatsAppCustomer(context, _existing!.phone),
+                            icon: const Icon(Icons.chat_outlined),
+                            label: Text(l.whatsApp),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _name,
@@ -269,18 +296,38 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 ],
               ),
             ),
-      floatingActionButton: _loading
+      bottomNavigationBar: _loading
           ? null
-          : FloatingActionButton.extended(
-              onPressed: _saving ? null : _save,
-              icon: _saving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save),
-              label: Text(l.save),
+          : Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: Material(
+                elevation: 3,
+                color: Theme.of(context).colorScheme.surface,
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: FilledButton.icon(
+                        key: const ValueKey('customer-save'),
+                        onPressed: _saving ? null : _save,
+                        icon: _saving
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.check),
+                        label: Text(l.save),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
     );
   }

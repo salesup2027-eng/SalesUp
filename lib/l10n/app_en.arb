@@ -190,5 +190,23 @@
   "theme": "Theme",
   "themeSystem": "Follow phone",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "call": "Call",
+  "whatsApp": "WhatsApp",
+  "couldNotOpenApp": "Could not open {app} on this phone.",
+  "@couldNotOpenApp": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "nextOn": "Next {date}",
+  "@nextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

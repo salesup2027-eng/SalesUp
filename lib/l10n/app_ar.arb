@@ -110,5 +110,9 @@
   "theme": "المظهر",
   "themeSystem": "حسب الهاتف",
   "themeLight": "فاتح",
-  "themeDark": "داكن"
+  "themeDark": "داكن",
+  "call": "اتصال",
+  "whatsApp": "واتساب",
+  "couldNotOpenApp": "تعذّر فتح {app} على هذا الهاتف.",
+  "nextOn": "المتابعة {date}"
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/contact_actions.dart';
 import '../../../core/phone.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
@@ -37,7 +38,9 @@ class CustomerTile extends StatelessWidget {
       ?category,
       if (c.city != null) c.city!,
     ].join(' · ');
+    final hasPhone = c.phone != null && c.phone!.isNotEmpty;
     final line2 = [
+      if (hasPhone && item.nextFollowUp != null) l.nextOn(item.nextFollowUp!),
       if (c.phone != null) ltr(formatPhoneDisplay(c.phone)),
       l.contactsCount(item.totalContacts),
       if (item.lastContact != null) l.lastContactOn(item.lastContact!),
@@ -61,7 +64,9 @@ class CustomerTile extends StatelessWidget {
         ],
       ),
       subtitle: Text('$line1\n$line2', maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: item.nextFollowUp == null
+      trailing: hasPhone
+          ? ContactActionButtons(phone: c.phone!)
+          : item.nextFollowUp == null
           ? null
           : Column(
               mainAxisAlignment: MainAxisAlignment.center,

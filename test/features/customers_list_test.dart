@@ -62,6 +62,9 @@ void main() {
     expect(find.text('OVERDUE'), findsOneWidget);
     expect(find.textContaining('2 contacts'), findsOneWidget);
     expect(find.textContaining('+249 912 000 001'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('action-call')), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('action-whatsapp')), findsNWidgets(2));
+    expect(find.textContaining('Next 2026-12-11'), findsOneWidget);
   });
 
   testWidgets('Arabic is right-to-left', (tester) async {
