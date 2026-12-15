@@ -43,11 +43,13 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Restore signing key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: salesup-debug-keystore-v1
+      # Fixed signing key from the SALESUP_KEYSTORE secret, so every build
+      # installs over the previous one and keeps the data.
+      - name: Signing key
+        run: |
+          [ -n "${{ secrets.SALESUP_KEYSTORE }}" ] || { echo "Add the SALESUP_KEYSTORE secret first"; exit 1; }
+          mkdir -p ~/.android
+          echo "${{ secrets.SALESUP_KEYSTORE }}" | base64 -d > ~/.android/debug.keystore
       - name: Android project
         run: bash tool/ensure_android.sh
       - name: Dependencies
