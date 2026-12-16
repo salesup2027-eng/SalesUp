@@ -58,6 +58,95 @@ class Customers extends Table with SyncColumns {
   TextColumn get accountManager => text().nullable()();
   TextColumn get notes => text().nullable()();
 
+  // ---- 0.5.0 (schema 2): registration data and classification ----
+
+  /// Name in the other language (Arabic ⇄ English).
+  TextColumn get nameAlt => text().nullable()();
+  TextColumn get contactPerson => text().nullable()();
+  TextColumn get jobTitle => text().nullable()();
+
+  /// Second phone, normalised (+249…) and as typed.
+  TextColumn get phone2 => text().nullable()();
+  TextColumn get phone2Raw => text().nullable()();
+
+  /// WhatsApp number, normalised and as typed (blank = use [phone]).
+  TextColumn get whatsapp => text().nullable()();
+  TextColumn get whatsappRaw => text().nullable()();
+  TextColumn get email => text().nullable()();
+
+  /// Sudanese state (e.g. Red Sea), then [city], then street address.
+  TextColumn get state => text().nullable()();
+  TextColumn get address => text().nullable()();
+  TextColumn get commercialRegNo => text().nullable()();
+  TextColumn get taxNo => text().nullable()();
+
+  /// Class A / B / C (lookup type customer_class).
+  TextColumn get classId => text().nullable().references(Lookups, #id)();
+
+  /// Individual / Company / Government / Dealer (lookup customer_type).
+  TextColumn get typeId => text().nullable().references(Lookups, #id)();
+
+  /// Lead / Active / Inactive / Lost (lookup customer_status).
+  TextColumn get statusId => text().nullable().references(Lookups, #id)();
+
+  /// Product interest: comma-separated `category` lookup ids. The first one
+  /// is also stored in [categoryId] (Excel Customers F).
+  TextColumn get productIds => text().nullable()();
+  RealColumn get creditLimit => real().nullable()();
+  TextColumn get creditCurrency => text().nullable()();
+  TextColumn get paymentTerms => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Reminders: meetings, payments due, follow-up calls (0.5.0, schema 2).
+/// Due date/time are Africa/Khartoum wall-clock values.
+@DataClassName('Reminder')
+@TableIndex(name: 'idx_reminders_due', columns: {#status, #dueDate})
+@TableIndex(name: 'idx_reminders_customer', columns: {#customerId})
+class Reminders extends Table with SyncColumns {
+  /// Small sequential number; notification ids are derived from it.
+  IntColumn get seq => integer().unique()();
+  TextColumn get customerId => text().nullable().references(Customers, #id)();
+
+  /// MEETING / PAYMENT / CALL
+  TextColumn get kind => text()();
+  TextColumn get title => text().nullable()();
+
+  /// `YYYY-MM-DD`
+  TextColumn get dueDate => text()();
+
+  /// `HH:mm`
+  TextColumn get dueTime => text()();
+  TextColumn get location => text().nullable()();
+  RealColumn get amount => real().nullable()();
+  TextColumn get currency => text().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  /// none / weekly / monthly
+  TextColumn get repeat => text().withDefault(const Constant('none'))();
+
+  /// Alert offsets in minutes before the due time, comma-separated
+  /// (e.g. `1440,60` = 1 day and 1 hour before).
+  TextColumn get alerts => text().withDefault(const Constant('1440,60'))();
+
+  /// open / done
+  TextColumn get status => text().withDefault(const Constant('open'))();
+  TextColumn get doneAt => text().nullable()();
+
+  /// Khartoum `YYYY-MM-DDTHH:mm` while snoozed.
+  TextColumn get snoozedUntil => text().nullable()();
+
+  /// The reminder this one repeats (previous occurrence).
+  TextColumn get parentId => text().nullable()();
+  TextColumn get interactionId =>
+      text().nullable().references(Interactions, #id)();
+
+  /// Reserved for the Customer Ledger (Phase 3): the ledger entry a
+  /// payment reminder is collected against.
+  TextColumn get ledgerEntryId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

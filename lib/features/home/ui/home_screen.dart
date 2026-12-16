@@ -15,6 +15,11 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../customers/providers/customers_providers.dart';
 import '../../customers/ui/customer_tile.dart';
 import '../../followups/providers/followups_providers.dart';
+import '../../reminders/notifications/reminder_text.dart';
+import '../../reminders/providers/reminders_providers.dart';
+import '../../reminders/ui/reminder_tile.dart';
+import '../../../core/reminders.dart';
+import '../../../data/daos/reminders_dao.dart';
 import '../providers/home_providers.dart';
 
 String periodLabel(AppLocalizations l, Period p) => switch (p) {
@@ -126,6 +131,8 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: Space.md),
+          const _RemindersCard(),
           const SizedBox(height: Space.md),
           _UpNextCard(
             items: upNext.value,
@@ -531,6 +538,133 @@ class _ShortcutTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Reminders on Home: overdue, today, upcoming payments with totals, and
+/// the next three reminders.
+class _RemindersCard extends ConsumerWidget {
+  const _RemindersCard();
+
+  void _open(BuildContext context, WidgetRef ref, ReminderBucket? bucket,
+      {ReminderKind? kind}) {
+    final n = ref.read(reminderFilterProvider.notifier);
+    n.setBucket(bucket);
+    n.setKind(kind);
+    context.push(Routes.reminders);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final summary = ref.watch(reminderSummaryProvider).value;
+    final next = ref.watch(nextRemindersProvider).value;
+    final now = ref.watch(minuteClockProvider).value ?? wallClockNow();
+    final s = summary ?? const ReminderSummary();
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+                Space.lg, Space.sm, Space.xs, 0),
+            child: Row(
+              children: [
+                Expanded(
+                    child: Text(l.reminders,
+                        style: theme.textTheme.titleMedium)),
+                IconButton(
+                  tooltip: l.newReminder,
+                  icon: const Icon(Icons.alarm_add),
+                  onPressed: () => context.push(Routes.newReminder()),
+                ),
+                TextButton(
+                  onPressed: () => _open(context, ref, null),
+                  child: Text(l.seeAll),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _CountChip(
+                    label: l.overdueLabel,
+                    count: summary?.overdue,
+                    kind: _ChipKind.danger,
+                    onTap: () =>
+                        _open(context, ref, ReminderBucket.overdue),
+                  ),
+                ),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: _CountChip(
+                    label: l.periodToday,
+                    count: summary?.today,
+                    kind: _ChipKind.brand,
+                    onTap: () => _open(context, ref, ReminderBucket.today),
+                  ),
+                ),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: _CountChip(
+                    label: l.paymentsShort,
+                    count: summary?.upcomingPayments,
+                    kind: _ChipKind.neutral,
+                    onTap: () => _open(context, ref, null,
+                        kind: ReminderKind.payment),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+                Space.lg, Space.sm, Space.lg, Space.xs),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.paymentsUpcomingTotal(
+                      s.upcomingPayments, formatTotals(s.upcomingPaymentTotals)),
+                  style: tabular(theme.textTheme.bodyMedium),
+                ),
+                if (s.overduePayments > 0)
+                  Text(
+                    l.paymentsOverdueTotal(s.overduePayments,
+                        formatTotals(s.overduePaymentTotals)),
+                    style: tabular(theme.textTheme.bodyMedium)
+                        .copyWith(color: theme.colorScheme.error),
+                  ),
+              ],
+            ),
+          ),
+          if (next != null && next.isEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                  Space.lg, Space.xs, Space.lg, Space.lg),
+              child: Text(
+                l.noReminders,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            )
+          else if (next != null)
+            for (final item in next)
+              ReminderTile(
+                item: item,
+                now: now,
+                onTap: () =>
+                    context.push(Routes.reminder(item.reminder.id)),
+              ),
+        ],
       ),
     );
   }

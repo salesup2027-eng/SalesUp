@@ -7,6 +7,8 @@ import 'package:salesup/data/providers.dart';
 import 'package:salesup/data/repositories/settings_repository.dart';
 import 'package:salesup/features/home/providers/home_providers.dart';
 import 'package:salesup/features/home/ui/home_screen.dart';
+import 'package:salesup/data/daos/reminders_dao.dart';
+import 'package:salesup/features/reminders/providers/reminders_providers.dart';
 import 'package:salesup/l10n/gen/app_localizations.dart';
 
 Widget _home({
@@ -29,6 +31,20 @@ Widget _home({
       settingsProvider.overrideWith(
           (ref) => Stream.value(AppSettingsData(const {'user_name': 'Ahmed'}))),
       todayProvider.overrideWithValue('2026-12-15'),
+      minuteClockProvider.overrideWith(
+          (ref) => Stream.value(DateTime.utc(2026, 12, 15, 10, 0))),
+      reminderSummaryProvider.overrideWith((ref) => Stream.value(
+            const ReminderSummary(
+              overdue: 2,
+              today: 4,
+              upcoming: 6,
+              upcomingPayments: 3,
+              upcomingPaymentTotals: {'SDG': 1250000, 'USD': 2000},
+              overduePayments: 1,
+              overduePaymentTotals: {'SDG': 300000},
+            ),
+          )),
+      nextRemindersProvider.overrideWith((ref) => Stream.value(const [])),
     ],
     child: MaterialApp(
       locale: locale,
@@ -54,6 +70,13 @@ void main() {
     expect(find.text('Follow-ups due'), findsOneWidget);
     expect(find.text('This month'), findsOneWidget);
     expect(find.text('Welcome back, Ahmed'), findsOneWidget);
+    // Reminders card: counts and payment totals.
+    expect(find.text('Reminders'), findsOneWidget);
+    expect(find.text('3 payments due · \u20661,250,000 SDG\u2069 · \u20662,000 USD\u2069'),
+        findsOneWidget);
+    expect(find.text('1 payment overdue · \u2066300,000 SDG\u2069'),
+        findsOneWidget);
+    await tester.scrollUntilVisible(find.text('128 customers'), 300);
     expect(find.text('128 customers'), findsOneWidget);
   });
 

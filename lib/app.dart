@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
+import 'features/reminders/notifications/reminder_listener.dart';
 import 'core/theme.dart';
 import 'data/providers.dart';
 import 'l10n/gen/app_localizations.dart';
@@ -30,6 +31,8 @@ class SalesUpApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
+      builder: (context, child) =>
+          ReminderNotificationListener(child: child ?? const SizedBox.shrink()),
     );
   }
 }

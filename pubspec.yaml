@@ -1,7 +1,7 @@
 name: salesup
 description: SalesUp – offline customer follow-up for sales and after-sales teams.
 publish_to: 'none'
-version: 0.3.2+5
+version: 0.5.0+7
 
 environment:
   sdk: ^3.10.0
@@ -18,8 +18,20 @@ dependencies:
   sqlite3: ^3.4.0
   flutter_secure_storage: ^11.0.0
   path_provider: ^2.1.5
+  path: ^1.9.0
   uuid: ^4.5.0
-  url_launcher: ^6.3.1
+  # Phase 2: dictation (rough draft) and voice notes (permanent record).
+  speech_to_text: ^7.5.0
+  record: ^7.2.0
+  audioplayers: ^6.8.1
+  # Call and WhatsApp buttons (approved package, added early from Phase 5).
+  url_launcher: ^6.3.3
+  # 0.5.0: reminders (Phase 5, brought forward) and Excel export/share
+  # (Phase 6, brought forward). All on the approved list.
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.2
+  excel: ^4.0.6
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

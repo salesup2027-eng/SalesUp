@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import '../../core/clock.dart';
 import '../../core/ids.dart';
 
+import 'migrations.dart';
 import 'seed.dart';
 import 'tables.dart';
 
@@ -14,6 +15,7 @@ part 'database.g.dart';
     Lookups,
     Customers,
     Interactions,
+    Reminders,
     Attachments,
     Holidays,
     Staff,
@@ -25,13 +27,19 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
           await seedDatabase(this);
+        },
+        onUpgrade: (m, from, to) async {
+          // Every step only adds; existing rows are kept as they are.
+          if (from < 2) {
+            await migrateToV2(this, m);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');

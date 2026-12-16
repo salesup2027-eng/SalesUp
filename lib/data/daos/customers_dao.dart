@@ -16,6 +16,10 @@ class CustomerFilter {
     this.sourceIds = const {},
     this.city,
     this.sort = CustomerSort.name,
+    this.classIds = const {},
+    this.typeIds = const {},
+    this.statusIds = const {},
+    this.productIds = const {},
   });
 
   final String search;
@@ -28,10 +32,25 @@ class CustomerFilter {
   final String? city;
   final CustomerSort sort;
 
-  int get activeFilterCount =>
-      categoryIds.length + sourceIds.length + (city != null ? 1 : 0);
+  /// Class A/B/C, type, status and product interest (empty = all).
+  final Set<String> classIds;
+  final Set<String> typeIds;
+  final Set<String> statusIds;
+  final Set<String> productIds;
 
-  bool get isActive => search.trim().isNotEmpty || activeFilterCount > 0;
+  /// Filters set in the filter sheet (the status / class chips on the list
+  /// are counted separately).
+  int get activeFilterCount =>
+      categoryIds.length +
+      sourceIds.length +
+      typeIds.length +
+      productIds.length +
+      (city != null ? 1 : 0);
+
+  int get chipFilterCount => statusIds.length + classIds.length;
+
+  bool get isActive =>
+      search.trim().isNotEmpty || activeFilterCount > 0 || chipFilterCount > 0;
 
   CustomerFilter copyWith({
     String? search,
@@ -39,6 +58,10 @@ class CustomerFilter {
     Set<String>? sourceIds,
     String? Function()? city,
     CustomerSort? sort,
+    Set<String>? classIds,
+    Set<String>? typeIds,
+    Set<String>? statusIds,
+    Set<String>? productIds,
   }) =>
       CustomerFilter(
         search: search ?? this.search,
@@ -46,10 +69,15 @@ class CustomerFilter {
         sourceIds: sourceIds ?? this.sourceIds,
         city: city != null ? city() : this.city,
         sort: sort ?? this.sort,
+        classIds: classIds ?? this.classIds,
+        typeIds: typeIds ?? this.typeIds,
+        statusIds: statusIds ?? this.statusIds,
+        productIds: productIds ?? this.productIds,
       );
 }
 
-/// Home dashboard counts (all computed in SQL).
+/// Home dashboard counts (all computed in SQL). Follow-up counts are per
+/// open interaction (Excel Follow-Up Log rows), not per customer.
 class DashboardCounts {
   const DashboardCounts({
     this.totalCustomers = 0,
@@ -70,6 +98,20 @@ class DashboardCounts {
 
   /// Next follow-ups that fall inside the selected period.
   final int dueInPeriod;
+}
+
+/// Customers per status and per class (chips on the Customers screen).
+/// A null key counts customers with no value set.
+class ClassificationCounts {
+  const ClassificationCounts({
+    this.total = 0,
+    this.byStatus = const {},
+    this.byClass = const {},
+  });
+
+  final int total;
+  final Map<String?, int> byStatus;
+  final Map<String?, int> byClass;
 }
 
 /// A label with a count (Reports bars).
@@ -119,9 +161,50 @@ class CustomerDraft {
     this.dateAdded,
     this.accountManager,
     this.notes,
+    this.nameAlt,
+    this.contactPerson,
+    this.jobTitle,
+    this.phone2,
+    this.phone2Raw,
+    this.whatsapp,
+    this.whatsappRaw,
+    this.email,
+    this.state,
+    this.address,
+    this.commercialRegNo,
+    this.taxNo,
+    this.classId,
+    this.typeId,
+    this.statusId,
+    this.productIds = const [],
+    this.creditLimit,
+    this.creditCurrency,
+    this.paymentTerms,
   });
 
   final String name;
+  final String? nameAlt;
+  final String? contactPerson;
+  final String? jobTitle;
+  final String? phone2;
+  final String? phone2Raw;
+  final String? whatsapp;
+  final String? whatsappRaw;
+  final String? email;
+  final String? state;
+  final String? address;
+  final String? commercialRegNo;
+  final String? taxNo;
+  final String? classId;
+  final String? typeId;
+  final String? statusId;
+
+  /// Product interest (category lookup ids). The first one is the
+  /// customer's main category.
+  final List<String> productIds;
+  final double? creditLimit;
+  final String? creditCurrency;
+  final String? paymentTerms;
   final String? phone;
   final String? phoneRaw;
   final String? company;
@@ -190,13 +273,17 @@ LEFT JOIN lookups cat ON cat.id = c.category_id''';
         "LOWER(IFNULL(c.company, '')) LIKE ? $_escape",
         'LOWER(c.code) LIKE ? $_escape',
         "IFNULL(c.phone_raw, '') LIKE ? $_escape",
+        "LOWER(IFNULL(c.name_alt, '')) LIKE ? $_escape",
+        "LOWER(IFNULL(c.contact_person, '')) LIKE ? $_escape",
+        "LOWER(IFNULL(c.email, '')) LIKE ? $_escape",
       ];
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < 7; i++) {
         vars.add(Variable.withString(like));
       }
       final digits = phoneSearchDigits(term);
       if (digits.length >= 3) {
-        parts.add("IFNULL(c.phone, '') LIKE ?");
+        parts.add("(IFNULL(c.phone, '') || ' ' || IFNULL(c.phone2, '') || "
+            "' ' || IFNULL(c.whatsapp, '')) LIKE ?");
         vars.add(Variable.withString('%$digits%'));
       }
       where.add('(${parts.join(' OR ')})');
@@ -212,6 +299,20 @@ LEFT JOIN lookups cat ON cat.id = c.category_id''';
     if (f.city != null) {
       where.add('c.city = ?');
       vars.add(Variable.withString(f.city!));
+    }
+    void inSet(String column, Set<String> ids) {
+      if (ids.isEmpty) return;
+      where.add('c.$column IN (${_placeholders(ids.length)})');
+      vars.addAll(ids.map(Variable.withString));
+    }
+
+    inSet('class_id', f.classIds);
+    inSet('type_id', f.typeIds);
+    inSet('status_id', f.statusIds);
+    if (f.productIds.isNotEmpty) {
+      // Any of the selected products (ids are UUIDs, so LIKE is exact).
+      where.add('(${List.filled(f.productIds.length, "IFNULL(c.product_ids, '') LIKE ?").join(' OR ')})');
+      vars.addAll(f.productIds.map((id) => Variable.withString('%$id%')));
     }
 
     final order = switch (f.sort) {
@@ -259,7 +360,8 @@ LEFT JOIN lookups cat ON cat.id = c.category_id''';
         vars);
   }
 
-  /// Home counts. Dates are `YYYY-MM-DD`.
+  /// Home counts. Dates are `YYYY-MM-DD`. Follow-up counts are per open
+  /// (not Closed) interaction, like the Excel log and reports.
   Stream<DashboardCounts> watchDashboard({
     required String today,
     required String weekEnd,
@@ -271,13 +373,19 @@ SELECT
   (SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL) AS total,
   (SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL
      AND date_added >= ? AND date_added <= ?) AS new_in_period,
-  COUNT(CASE WHEN s.next_follow_up < ? THEN 1 END) AS overdue,
-  COUNT(CASE WHEN s.next_follow_up = ? THEN 1 END) AS due_today,
-  COUNT(CASE WHEN s.next_follow_up >= ? AND s.next_follow_up <= ? THEN 1 END)
-    AS this_week,
-  COUNT(CASE WHEN s.next_follow_up >= ? AND s.next_follow_up <= ? THEN 1 END)
-    AS due_in_period
-FROM v_customer_stats s''';
+  COUNT(CASE WHEN q.nfu < ? THEN 1 END) AS overdue,
+  COUNT(CASE WHEN q.nfu = ? THEN 1 END) AS due_today,
+  COUNT(CASE WHEN q.nfu >= ? AND q.nfu <= ? THEN 1 END) AS this_week,
+  COUNT(CASE WHEN q.nfu >= ? AND q.nfu <= ? THEN 1 END) AS due_in_period
+FROM (
+  SELECT i.next_follow_up AS nfu
+  FROM interactions i
+  JOIN customers c ON c.id = i.customer_id AND c.deleted_at IS NULL
+  LEFT JOIN lookups st ON st.id = i.status_id
+  WHERE i.deleted_at IS NULL
+    AND IFNULL(st.code, '') <> 'CLOSED'
+    AND i.next_follow_up IS NOT NULL AND i.next_follow_up <> ''
+) q''';
     return db
         .customSelect(sql, variables: [
           Variable.withString(periodFrom),
@@ -345,6 +453,30 @@ ORDER BY n DESC, l.sort''';
               ),
           ]);
 
+  /// Active customers per status and per class.
+  Stream<ClassificationCounts> watchClassificationCounts() => db
+      .customSelect(
+        'SELECT status_id, class_id, COUNT(*) AS n FROM customers '
+        'WHERE deleted_at IS NULL GROUP BY status_id, class_id',
+        readsFrom: {db.customers},
+      )
+      .watch()
+      .map((rows) {
+        var total = 0;
+        final byStatus = <String?, int>{};
+        final byClass = <String?, int>{};
+        for (final r in rows) {
+          final n = r.read<int>('n');
+          total += n;
+          byStatus.update(r.readNullable<String>('status_id'), (v) => v + n,
+              ifAbsent: () => n);
+          byClass.update(r.readNullable<String>('class_id'), (v) => v + n,
+              ifAbsent: () => n);
+        }
+        return ClassificationCounts(
+            total: total, byStatus: byStatus, byClass: byClass);
+      });
+
   Future<Customer?> getById(String id) =>
       (db.select(db.customers)..where((c) => c.id.equals(id)))
           .getSingleOrNull();
@@ -358,10 +490,19 @@ ORDER BY n DESC, l.sort''';
       .watch()
       .map((rows) => [for (final r in rows) r.read<String>('city')]);
 
-  /// Another active customer with the same normalised phone, if any.
-  Future<Customer?> findByPhone(String phone, {String? excludeId}) {
+  /// Another active customer with the same normalised phone (in its
+  /// phone, second phone or WhatsApp number), if any.
+  Future<Customer?> findByPhone(String phone, {String? excludeId}) =>
+      findByAnyPhone([phone], excludeId: excludeId);
+
+  Future<Customer?> findByAnyPhone(Iterable<String> phones,
+      {String? excludeId}) {
+    final list = phones.toSet().toList();
+    if (list.isEmpty) return Future.value(null);
     final q = db.select(db.customers)
-      ..where((c) => c.phone.equals(phone) & c.deletedAt.isNull());
+      ..where((c) =>
+          (c.phone.isIn(list) | c.phone2.isIn(list) | c.whatsapp.isIn(list)) &
+          c.deletedAt.isNull());
     if (excludeId != null) q.where((c) => c.id.equals(excludeId).not());
     q.limit(1);
     return q.getSingleOrNull();
@@ -388,6 +529,7 @@ ORDER BY n DESC, l.sort''';
           prefix, nextCustomerSequence(existing, prefix), codes.digits);
 
       final id = newId();
+      final x = _extra(d);
       await db.into(db.customers).insert(CustomersCompanion.insert(
             id: Value(id),
             code: code,
@@ -401,13 +543,34 @@ ORDER BY n DESC, l.sort''';
             dateAdded: Value(_blankToNull(d.dateAdded) ?? todayIso()),
             accountManager: Value(_blankToNull(d.accountManager)),
             notes: Value(_blankToNull(d.notes)),
+          ).copyWith(
+            nameAlt: x.nameAlt,
+            contactPerson: x.contactPerson,
+            jobTitle: x.jobTitle,
+            phone2: x.phone2,
+            phone2Raw: x.phone2Raw,
+            whatsapp: x.whatsapp,
+            whatsappRaw: x.whatsappRaw,
+            email: x.email,
+            state: x.state,
+            address: x.address,
+            commercialRegNo: x.commercialRegNo,
+            taxNo: x.taxNo,
+            classId: x.classId,
+            typeId: x.typeId,
+            statusId: x.statusId,
+            productIds: x.productIds,
+            creditLimit: x.creditLimit,
+            creditCurrency: x.creditCurrency,
+            paymentTerms: x.paymentTerms,
           ));
       return (await getById(id))!;
     });
   }
 
-  Future<void> update(String id, CustomerDraft d) =>
-      (db.update(db.customers)..where((c) => c.id.equals(id))).write(
+  Future<void> update(String id, CustomerDraft d) {
+    final x = _extra(d);
+    return (db.update(db.customers)..where((c) => c.id.equals(id))).write(
         CustomersCompanion(
           name: Value(d.name.trim()),
           phone: Value(_blankToNull(d.phone)),
@@ -421,8 +584,28 @@ ORDER BY n DESC, l.sort''';
           notes: Value(_blankToNull(d.notes)),
           updatedAt: Value(nowUtcIso()),
           deviceId: Value(DeviceIdHolder.value),
+          nameAlt: x.nameAlt,
+          contactPerson: x.contactPerson,
+          jobTitle: x.jobTitle,
+          phone2: x.phone2,
+          phone2Raw: x.phone2Raw,
+          whatsapp: x.whatsapp,
+          whatsappRaw: x.whatsappRaw,
+          email: x.email,
+          state: x.state,
+          address: x.address,
+          commercialRegNo: x.commercialRegNo,
+          taxNo: x.taxNo,
+          classId: x.classId,
+          typeId: x.typeId,
+          statusId: x.statusId,
+          productIds: x.productIds,
+          creditLimit: x.creditLimit,
+          creditCurrency: x.creditCurrency,
+          paymentTerms: x.paymentTerms,
         ),
       );
+  }
 
   Future<void> softDelete(String id) =>
       (db.update(db.customers)..where((c) => c.id.equals(id))).write(
@@ -442,3 +625,36 @@ ORDER BY n DESC, l.sort''';
         ),
       );
 }
+
+/// Registration and classification columns of [d] (schema 2).
+CustomersCompanion _extra(CustomerDraft d) {
+  final products = d.productIds.where((p) => p.isNotEmpty).toList();
+  return CustomersCompanion(
+    nameAlt: Value(_blankToNull(d.nameAlt)),
+    contactPerson: Value(_blankToNull(d.contactPerson)),
+    jobTitle: Value(_blankToNull(d.jobTitle)),
+    phone2: Value(_blankToNull(d.phone2)),
+    phone2Raw: Value(_blankToNull(d.phone2Raw)),
+    whatsapp: Value(_blankToNull(d.whatsapp)),
+    whatsappRaw: Value(_blankToNull(d.whatsappRaw)),
+    email: Value(_blankToNull(d.email)),
+    state: Value(_blankToNull(d.state)),
+    address: Value(_blankToNull(d.address)),
+    commercialRegNo: Value(_blankToNull(d.commercialRegNo)),
+    taxNo: Value(_blankToNull(d.taxNo)),
+    classId: Value(d.classId),
+    typeId: Value(d.typeId),
+    statusId: Value(d.statusId),
+    productIds: Value(products.isEmpty ? null : products.join(',')),
+    creditLimit: Value(d.creditLimit),
+    creditCurrency: Value(d.creditLimit == null ? null : d.creditCurrency),
+    paymentTerms: Value(_blankToNull(d.paymentTerms)),
+  );
+}
+
+/// `id1,id2` → [id1, id2].
+List<String> splitIds(String? csv) => (csv ?? '')
+    .split(',')
+    .map((e) => e.trim())
+    .where((e) => e.isNotEmpty)
+    .toList();

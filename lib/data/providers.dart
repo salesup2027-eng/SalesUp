@@ -1,11 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/clock.dart';
+import '../core/reminders.dart';
 import 'daos/customers_dao.dart';
+import 'daos/interactions_dao.dart';
 import 'daos/lookups_dao.dart';
+import 'daos/reminders_dao.dart';
 import 'daos/settings_dao.dart';
 import 'db/database.dart';
 import 'repositories/customer_repository.dart';
+import 'repositories/interaction_repository.dart';
+import 'repositories/reminder_repository.dart';
 import 'repositories/settings_repository.dart';
 
 /// Overridden in main() with the opened, encrypted database.
@@ -20,11 +25,40 @@ final lookupsDaoProvider =
 final customersDaoProvider =
     Provider<CustomersDao>((ref) => CustomersDao(ref.watch(databaseProvider)));
 
+final interactionsDaoProvider = Provider<InteractionsDao>(
+    (ref) => InteractionsDao(ref.watch(databaseProvider)));
+
 final settingsRepositoryProvider = Provider<SettingsRepository>(
     (ref) => SettingsRepository(ref.watch(settingsDaoProvider)));
 final customerRepositoryProvider = Provider<CustomerRepository>((ref) =>
     CustomerRepository(
         ref.watch(customersDaoProvider), ref.watch(settingsRepositoryProvider)));
+
+final interactionRepositoryProvider = Provider<InteractionRepository>((ref) =>
+    InteractionRepository(ref.watch(interactionsDaoProvider),
+        ref.watch(settingsRepositoryProvider)));
+
+final remindersDaoProvider =
+    Provider<RemindersDao>((ref) => RemindersDao(ref.watch(databaseProvider)));
+
+/// Puts reminder alerts on the phone. Overridden in main() with the
+/// Android notifications scheduler; does nothing in tests.
+final reminderSchedulerProvider =
+    Provider<ReminderScheduler>((ref) => const NoopReminderScheduler());
+
+final reminderRepositoryProvider = Provider<ReminderRepository>((ref) =>
+    ReminderRepository(ref.watch(remindersDaoProvider),
+        ref.watch(reminderSchedulerProvider)));
+
+/// Khartoum wall clock, refreshed every minute (overdue moves on its own).
+final minuteClockProvider = StreamProvider<DateTime>((ref) async* {
+  yield wallClockNow();
+  yield* Stream.periodic(const Duration(minutes: 1), (_) => wallClockNow());
+});
+
+/// Every item of a list, hidden ones included (Settings list editor).
+final allLookupsProvider = StreamProvider.family<List<Lookup>, String>(
+    (ref, type) => ref.watch(lookupsDaoProvider).watchAllOfType(type));
 
 final settingsProvider = StreamProvider<AppSettingsData>(
     (ref) => ref.watch(settingsRepositoryProvider).watch());

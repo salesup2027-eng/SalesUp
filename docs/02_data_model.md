@@ -146,3 +146,13 @@ erDiagram
   ATTACHMENTS { text id PK  text interaction_id FK  text kind  text path_or_url }
   LOOKUPS { text id PK  text type  text code  text label_en  text label_ar }
 ```
+
+## Schema 2 (0.5.0)
+
+Migration 1 → 2 only adds; no existing row is changed except that `customers.product_ids` is filled from `category_id`.
+
+**customers** new columns: `name_alt`, `contact_person`, `job_title`, `phone2` / `phone2_raw`, `whatsapp` / `whatsapp_raw`, `email`, `state`, `address`, `commercial_reg_no`, `tax_no`, `class_id`, `type_id`, `status_id` (→ lookups), `product_ids` (comma-separated `category` lookup ids; the first one is also `category_id`), `credit_limit` (REAL), `credit_currency`, `payment_terms`.
+
+**lookups** new types: `customer_class` (A, B, C), `customer_type` (INDIVIDUAL, COMPANY, GOVERNMENT, DEALER), `customer_status` (LEAD, ACTIVE, INACTIVE, LOST). Items added in Settings get the code `CUSTOM_xxxxxxxx`; items are hidden, never deleted.
+
+**reminders** (new table, sync columns as every table): `seq` (unique int; notification id = seq × 10 + slot), `customer_id`, `kind` (MEETING / PAYMENT / CALL), `title`, `due_date` (YYYY-MM-DD), `due_time` (HH:mm, Africa/Khartoum wall clock), `location`, `amount`, `currency`, `notes`, `repeat` (none / weekly / monthly), `alerts` (minutes before, e.g. `1440,60`), `status` (open / done), `done_at`, `snoozed_until`, `parent_id` (previous occurrence), `interaction_id`, `ledger_entry_id` (reserved for Phase 3). Indexes: (status, due_date), (customer_id).

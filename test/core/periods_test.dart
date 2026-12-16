@@ -37,6 +37,7 @@ void main() {
           (from: '2026-12-15', to: '2026-12-15'));
       expect(bucketBounds(FollowUpBucket.thisWeek, tue),
           (from: '2026-12-15', to: '2026-12-18'));
+      expect(bucketBounds(FollowUpBucket.all, tue), (from: null, to: null));
     });
 
     test('bucketFor groups dates', () {

@@ -1,14 +1,40 @@
 # Changelog
 
-## 0.3.2 – Call & WhatsApp (2026-12-15)
+## 0.5.0 – Reminders, customer classification, registration data, Excel export (2026-12-15)
 
-- One-tap Call and WhatsApp buttons on every customer row with a phone (Customers and Follow-ups) and on the customer screen. Call opens the dialler; WhatsApp opens wa.me (app or browser). A message shows if the phone has no app for it.
-- Rows with call buttons show the next follow-up date in the details line.
-- New package: url_launcher.
+Brings reminders (Phase 5) and Excel export / share (part of Phase 6) forward, as Ahmed approved.
 
-## 0.3.1 – Save bar fix (2026-12-15)
+- Reminders: Meeting, Payment due (resale / instalment collection) and Follow-up call. Customer, subject, date and time, location (meetings), amount + currency (payments), notes, repeat (none / weekly / monthly), alerts (at the time, 15 min, 1 h, 3 h, 1 day, 2 days before; default 1 day + 1 hour). Warning when the date is a day off (Friday by default, from the working-days setting).
+- Fully offline phone notifications in Africa/Khartoum time (flutter_local_notifications + timezone). Exact alarms where Android allows, otherwise inexact. Notification buttons: Done and Snooze 1 hour. Tapping opens the reminder. All alerts are re-created from the database at every start (also after a phone restart via the boot receiver).
+- Reminders screen: All open / Overdue / Today / Upcoming / Done chips with counts, type filter, payment totals per currency, row menu with Done (Undo), Snooze (1 h, 3 h, tomorrow), Reschedule, Call, WhatsApp, Delete (Undo). Done on a repeating reminder creates the next one (monthly keeps the day, or the month's last day).
+- Home: new Reminders card with Overdue, Today and Payments counts, upcoming and overdue payment totals, and the next three reminders. "+" sheet: New reminder and Payment reminder. Customer form: "New reminder" button.
+- Payment reminders keep an empty ledger_entry_id, ready to link to the Customer Ledger in Phase 3.
+- Customer classification: Class A/B/C, Type (Individual, Company, Government, Dealer / Reseller), Status (Lead, Active, Inactive, Lost), Product interest (multi-select Gensets, Solar, Tractors, Spare parts …). Customers screen: Status and Class chips with counts; filter sheet adds Type and Product interest. All lists editable in Settings › Customer lists (add, rename EN/AR, hide, drag to reorder).
+- Customer registration data: auto code and registration date, name in the other language, company, contact person, job title, phone, phone 2, WhatsApp number, email, state, city, address, commercial registration no., tax no., lead source, assigned salesperson, credit limit + currency, payment terms, notes. Required: name and at least one phone. Duplicate warning checks phone, phone 2 and WhatsApp across all customers. WhatsApp buttons use the WhatsApp number when set.
+- Excel export and share: the customers list as filtered now (columns A–M of the workbook's Customers sheet, then the registration columns) and the reminders list, with English or Arabic headers (Arabic sheet is right-to-left). Shared through the Android share sheet (WhatsApp, Gmail, Drive …).
+- Settings: default currency, default reminder time, notifications status with a test notification.
+- Database schema 2: migration only adds columns, the reminders table and the new lists; every existing customer and follow-up is kept, and each customer's category becomes its first product interest.
+- New approved packages: flutter_local_notifications, timezone, excel, share_plus. Android (tool/ensure_android.sh): notification and exact-alarm permissions, the plugin's receivers, core library desugaring, a notification icon and its R8 keep rule.
+- Tests: reminder rules (repeat, alerts, buckets, Friday warning, totals, amounts), reminders database (numbering, buckets, Done + repeat + Undo, snooze, reschedule, delete), the 1 → 2 migration on a real 0.4 database, registration fields, filters, counts, duplicate check, list editor, Excel files (English and Arabic), and the new screens in Arabic at 320 dp with 130 % text.
 
-- Customer form: the squashed floating Save button is replaced by a full-width Save bar pinned to the bottom, above the keyboard.
+## 0.4.1 – Call and WhatsApp buttons (2026-12-15)
+
+- Call and WhatsApp buttons on every customer row, on every follow-up row and under the phone field of a saved customer. Call opens the dialer with the +249 number filled in; WhatsApp opens the chat (WhatsApp or WhatsApp Business). If the app is missing, a short message says so.
+- New approved package: url_launcher (brought forward from Phase 5). Android: dialer and web-link queries added to the manifest by tool/ensure_android.sh.
+- Tests: call and WhatsApp links from stored and typed phone numbers.
+
+## 0.4.0 – Phase 2: Follow-up log, dictation, voice notes (2026-12-14)
+
+- Follow-up form (Excel Follow-Up Log row): customer search picker, date and time (default now), contact type chips (default Phone Call), subject, conversation, outcome, status chips (default Open), next action, next follow-up with +1 day / +3 days / +1 week chips, handled by (default from Settings). Log numbers are assigned on save, sequential, never reused. Reminder date-time stored from the reminder time setting (notifications come in Phase 5).
+- Dictation into Conversation: AR / EN switch, live partial text appended to what is typed. Tries on-device recognition first, falls back to online once; if offline without the language pack it explains where to download it.
+- Voice notes (the permanent record): record, pause / resume, timer, save; play, seek and delete on the form; AAC .m4a mono 64 kbps in app storage, linked as attachments. Works in airplane mode.
+- Follow-ups tab now lists real follow-ups: Overdue / Today / This week / All chips with counts, search, filters (date range, status, outcome, type, overdue only), red OVERDUE badge (status not Closed and next follow-up before today), quick status change with Undo, delete with Undo.
+- "+" opens the quick-add sheet: New follow-up, Voice note (starts recording at once), Log a call, New customer. Customer form: "New follow-up" button for that customer.
+- Home counts (Overdue, Today, This week, Follow-ups due) now count open follow-ups, like the Excel log and reports.
+- Settings › Follow-ups: default "Handled by"; dictation languages (up to three, default one, pick from the phone's speech languages).
+- Full-width Save bar on forms (customer form included; replaces the 0.3.1 fix).
+- New packages: speech_to_text, record, audioplayers (approved), path. Android: RECORD_AUDIO permission and the speech service query.
+- Tests: log numbers, reminder time, overdue rules and queues, filters, quick status, voice-note attachments, Home counts, chips and dictation helpers; follow-ups list and follow-up form in Arabic at 320 dp with 130 % text.
 
 ## 0.3.0 – Home, Navigation & Brand (2026-12-13)
 

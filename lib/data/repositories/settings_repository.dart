@@ -40,6 +40,11 @@ abstract final class SettingKeys {
   static const codeDigits = 'code_digits';
   static const prefixByCategory = 'prefix_by_category';
   static const categoryPrefixes = 'category_prefixes';
+
+  // 0.5.0: reminders and Excel export.
+  static const defaultCurrency = 'default_currency';
+  static const exportLanguage = 'export_language';
+  static const notificationsAsked = 'notifications_asked';
 }
 
 const Map<String, String> settingDefaults = {
@@ -65,6 +70,9 @@ const Map<String, String> settingDefaults = {
   SettingKeys.codeDigits: '4',
   SettingKeys.prefixByCategory: 'false',
   SettingKeys.categoryPrefixes: '{}',
+  SettingKeys.defaultCurrency: 'SDG',
+  SettingKeys.exportLanguage: '', // '' = app language
+  SettingKeys.notificationsAsked: 'false',
 };
 
 /// Typed view of the settings table (missing keys fall back to defaults).
@@ -104,6 +112,18 @@ class AppSettingsData {
       .where((e) => e.isNotEmpty)
       .toList();
   String get dictationDefault => _raw[SettingKeys.dictationDefault]!;
+  String get defaultCurrency {
+    final v = _raw[SettingKeys.defaultCurrency]!.trim();
+    return v.isEmpty ? 'SDG' : v;
+  }
+
+  /// Excel header language: 'en' or 'ar' (defaults to the app language).
+  String get exportLanguage {
+    final v = _raw[SettingKeys.exportLanguage]!;
+    return v == 'en' || v == 'ar' ? v : (language == 'ar' ? 'ar' : 'en');
+  }
+
+  bool get notificationsAsked => _raw[SettingKeys.notificationsAsked] == 'true';
 
   CodeSettings get codes {
     Map<String, String> prefixes = {};

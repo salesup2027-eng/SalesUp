@@ -5,9 +5,11 @@ import '../../core/router.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../followups/ui/interaction_form_screen.dart' show followUpSavedResult;
+import '../reminders/ui/reminder_form_screen.dart' show reminderSavedResult;
 
 /// One entry of the quick-add ("+") sheet. Later phases append entries
-/// (new follow-up, voice note, log a call, record a sale).
+/// (e.g. record a sale).
 class QuickAction {
   const QuickAction({
     required this.icon,
@@ -24,10 +26,35 @@ class QuickAction {
 
 final List<QuickAction> quickActions = [
   QuickAction(
+    icon: Icons.edit_note,
+    label: (l) => l.newFollowUp,
+    route: Routes.newFollowUp(),
+    isPrimary: true,
+  ),
+  QuickAction(
+    icon: Icons.mic_none,
+    label: (l) => l.voiceNote,
+    route: Routes.newFollowUp(record: true),
+  ),
+  QuickAction(
+    icon: Icons.call_outlined,
+    label: (l) => l.logACall,
+    route: Routes.newFollowUp(typeCode: 'PHONE_CALL'),
+  ),
+  QuickAction(
     icon: Icons.person_add_alt_1,
     label: (l) => l.newCustomer,
     route: Routes.newCustomer,
-    isPrimary: true,
+  ),
+  QuickAction(
+    icon: Icons.alarm_add,
+    label: (l) => l.newReminder,
+    route: Routes.newReminder(),
+  ),
+  QuickAction(
+    icon: Icons.payments_outlined,
+    label: (l) => l.paymentReminder,
+    route: Routes.newReminder(kindCode: 'PAYMENT'),
   ),
 ];
 
@@ -42,6 +69,10 @@ Future<void> runQuickAction(BuildContext context, QuickAction action) async {
   final result = await context.push<String>(action.route);
   if (result == 'saved') {
     messenger.showSnackBar(SnackBar(content: Text(l.customerSaved)));
+  } else if (result == followUpSavedResult) {
+    messenger.showSnackBar(SnackBar(content: Text(l.followUpSaved)));
+  } else if (result == reminderSavedResult) {
+    messenger.showSnackBar(SnackBar(content: Text(l.reminderSaved)));
   }
 }
 

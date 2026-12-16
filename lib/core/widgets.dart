@@ -102,3 +102,52 @@ class SkeletonBox extends StatelessWidget {
 /// Wraps a phone number so it always reads left-to-right, also inside
 /// Arabic text.
 String ltr(String s) => '\u2066$s\u2069';
+
+/// Full-width primary button pinned above the system navigation bar
+/// (Save on forms).
+class SaveBar extends StatelessWidget {
+  const SaveBar({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.saving = false,
+    this.icon = Icons.check,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool saving;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLowest,
+      child: SafeArea(
+        top: false,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: scheme.outlineVariant)),
+          ),
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.sm),
+          child: SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: FilledButton.icon(
+              onPressed: saving ? null : onPressed,
+              icon: saving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(icon),
+              label: Text(label),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -38,25 +38,48 @@ const List<(String, String, String, String, bool)> lookupSeed = [
   ('source', 'SOCIAL_MEDIA', 'Social Media', 'وسائل التواصل', false),
   ('source', 'EXHIBITION', 'Exhibition', 'معرض', false),
   ('source', 'EXISTING_CLIENT', 'Existing Client', 'عميل حالي', false),
+  ...lookupSeedV2,
 ];
+
+/// Lists added in schema 2 (0.5.0): customer class, type and status.
+/// Also inserted by the 1 → 2 migration.
+const List<(String, String, String, String, bool)> lookupSeedV2 = [
+  ('customer_class', 'A', 'Class A', 'فئة A', false),
+  ('customer_class', 'B', 'Class B', 'فئة B', false),
+  ('customer_class', 'C', 'Class C', 'فئة C', false),
+  ('customer_type', 'INDIVIDUAL', 'Individual', 'فرد', false),
+  ('customer_type', 'COMPANY', 'Company', 'شركة', false),
+  ('customer_type', 'GOVERNMENT', 'Government', 'جهة حكومية', false),
+  ('customer_type', 'DEALER', 'Dealer / Reseller', 'وكيل / موزع', false),
+  ('customer_status', 'LEAD', 'Lead', 'عميل محتمل', true),
+  ('customer_status', 'ACTIVE', 'Active', 'نشط', true),
+  ('customer_status', 'INACTIVE', 'Inactive', 'غير نشط', false),
+  ('customer_status', 'LOST', 'Lost', 'مفقود', false),
+];
+
+/// Lookup rows for [rows], numbered 1, 2, 3 … within each type.
+List<LookupsCompanion> lookupCompanions(
+    List<(String, String, String, String, bool)> rows) {
+  final sortByType = <String, int>{};
+  return [
+    for (final (type, code, en, ar, system) in rows)
+      LookupsCompanion.insert(
+        type: type,
+        code: code,
+        labelEn: en,
+        labelAr: ar,
+        sort: Value(sortByType.update(type, (v) => v + 1, ifAbsent: () => 1)),
+        isSystem: Value(system),
+      ),
+  ];
+}
 
 Future<void> seedDatabase(AppDatabase db) async {
   final deviceId = newId();
   DeviceIdHolder.value = deviceId;
 
-  final sortByType = <String, int>{};
   await db.batch((b) {
-    b.insertAll(db.lookups, [
-      for (final (type, code, en, ar, system) in lookupSeed)
-        LookupsCompanion.insert(
-          type: type,
-          code: code,
-          labelEn: en,
-          labelAr: ar,
-          sort: Value(sortByType.update(type, (v) => v + 1, ifAbsent: () => 1)),
-          isSystem: Value(system),
-        ),
-    ]);
+    b.insertAll(db.lookups, lookupCompanions(lookupSeed));
     b.insertAll(db.appSettings, [
       for (final e in settingDefaults.entries)
         AppSettingsCompanion.insert(settingKey: e.key, settingValue: e.value),

@@ -4,9 +4,13 @@ import 'package:go_router/go_router.dart';
 import '../features/customers/ui/customer_form_screen.dart';
 import '../features/customers/ui/customers_list_screen.dart';
 import '../features/followups/ui/followups_screen.dart';
+import '../features/followups/ui/interaction_form_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/home/ui/home_shell.dart';
+import '../features/reminders/ui/reminder_form_screen.dart';
+import '../features/reminders/ui/reminders_screen.dart';
 import '../features/reports/ui/reports_screen.dart';
+import '../features/settings/ui/lookup_list_screen.dart';
 import '../features/settings/ui/settings_screen.dart';
 
 abstract final class Routes {
@@ -17,6 +21,39 @@ abstract final class Routes {
   static const newCustomer = '/customer/new';
   static String customer(String id) => '/customer/$id';
   static const settings = '/settings';
+
+  /// New follow-up; optional pre-selected customer, contact type code and
+  /// "start recording a voice note".
+  static String newFollowUp({
+    String? customerId,
+    String? typeCode,
+    bool record = false,
+  }) {
+    final q = <String, String>{
+      'customer': ?customerId,
+      'type': ?typeCode,
+      if (record) 'record': '1',
+    };
+    return Uri(path: '/followup/new', queryParameters: q.isEmpty ? null : q)
+        .toString();
+  }
+
+  static String followUp(String id) => '/followup/$id';
+
+  static const reminders = '/reminders';
+
+  /// New reminder; optional customer and kind (MEETING / PAYMENT / CALL).
+  static String newReminder({String? customerId, String? kindCode}) {
+    final q = <String, String>{
+      'customer': ?customerId,
+      'kind': ?kindCode,
+    };
+    return Uri(path: '/reminder/new', queryParameters: q.isEmpty ? null : q)
+        .toString();
+  }
+
+  static String reminder(String id) => '/reminder/$id';
+  static String lookupList(String type) => '/settings/lists/$type';
 }
 
 /// Shell branch indexes (bottom bar order).
@@ -71,8 +108,46 @@ final routerProvider = Provider<GoRouter>((ref) {
             CustomerFormScreen(customerId: state.pathParameters['id']),
       ),
       GoRoute(
+        path: '/followup/new',
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          return InteractionFormScreen(
+            customerId: q['customer'],
+            typeCode: q['type'],
+            startRecording: q['record'] == '1',
+          );
+        },
+      ),
+      GoRoute(
+        path: '/followup/:id',
+        builder: (context, state) =>
+            InteractionFormScreen(interactionId: state.pathParameters['id']),
+      ),
+      GoRoute(
         path: Routes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/lists/:type',
+        builder: (context, state) =>
+            LookupListScreen(type: state.pathParameters['type']!),
+      ),
+      GoRoute(
+        path: Routes.reminders,
+        builder: (context, state) => const RemindersScreen(),
+      ),
+      GoRoute(
+        path: '/reminder/new',
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          return ReminderFormScreen(
+              customerId: q['customer'], kindCode: q['kind']);
+        },
+      ),
+      GoRoute(
+        path: '/reminder/:id',
+        builder: (context, state) =>
+            ReminderFormScreen(reminderId: state.pathParameters['id']),
       ),
     ],
   );

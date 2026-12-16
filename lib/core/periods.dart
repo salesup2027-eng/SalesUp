@@ -20,12 +20,12 @@ DateRange periodRange(
 }
 
 /// Follow-up queues (Follow-ups tab and Home strip), from the next follow-up
-/// date of each customer.
-enum FollowUpBucket { overdue, today, thisWeek }
+/// date of each open (not Closed) interaction. [all] is the whole log.
+enum FollowUpBucket { overdue, today, thisWeek, all }
 
 /// Inclusive `YYYY-MM-DD` bounds of [bucket]; a null bound is open.
 /// Overdue = before today; Today = today; This week = today to the end of
-/// the current week.
+/// the current week; All = no bounds.
 ({String? from, String? to}) bucketBounds(
   FollowUpBucket bucket,
   DateTime today, {
@@ -42,6 +42,7 @@ enum FollowUpBucket { overdue, today, thisWeek }
       ),
     FollowUpBucket.today => (from: isoDate(d), to: isoDate(d)),
     FollowUpBucket.thisWeek => (from: isoDate(d), to: isoDate(weekEnd)),
+    FollowUpBucket.all => (from: null, to: null),
   };
 }
 

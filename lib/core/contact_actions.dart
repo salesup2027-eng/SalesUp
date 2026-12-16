@@ -2,69 +2,76 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'phone.dart';
 
-/// `tel:` link for a stored E.164 phone (`+249912345678`).
+/// `tel:` link for a stored phone (E.164, e.g. `+249912345678`).
+/// Opens the dialer with the number filled in; the user presses call.
 Uri? callUri(String? e164) {
-  if (e164 == null || e164.isEmpty) return null;
-  return Uri(scheme: 'tel', path: e164);
+  final d = digitsOnly(e164 ?? '');
+  if (d.isEmpty) return null;
+  return Uri(scheme: 'tel', path: '+$d');
 }
 
-/// WhatsApp chat link (`https://wa.me/249912345678`). Opens the WhatsApp app
-/// when installed, otherwise the browser.
+/// WhatsApp chat link (`https://wa.me/249912345678`). Opens WhatsApp or
+/// WhatsApp Business; falls back to the browser when neither is installed.
 Uri? whatsAppUri(String? e164) {
-  if (e164 == null || e164.isEmpty) return null;
-  final digits = e164.replaceAll(RegExp(r'[^0-9]'), '');
-  if (digits.isEmpty) return null;
-  return Uri.https('wa.me', '/$digits');
+  final d = digitsOnly(e164 ?? '');
+  if (d.isEmpty) return null;
+  return Uri.https('wa.me', '/$d');
 }
 
-Future<void> _open(BuildContext context, Uri? uri, String appName) async {
+Future<void> _open(BuildContext context, Uri? uri) async {
   if (uri == null) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final message = AppLocalizations.of(context).couldNotOpenApp(appName);
+  final message = AppLocalizations.of(context).cannotOpenApp;
   var ok = false;
   try {
     ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (_) {
     ok = false;
   }
-  if (!ok) {
-    messenger?.showSnackBar(SnackBar(content: Text(message)));
-  }
+  if (!ok) messenger?.showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// Opens the phone dialler (no CALL_PHONE permission needed).
-Future<void> callCustomer(BuildContext context, String? e164) =>
-    _open(context, callUri(e164), AppLocalizations.of(context).call);
+Future<void> callPhone(BuildContext context, String? e164) =>
+    _open(context, callUri(e164));
 
-Future<void> whatsAppCustomer(BuildContext context, String? e164) =>
-    _open(context, whatsAppUri(e164), AppLocalizations.of(context).whatsApp);
+Future<void> openWhatsApp(BuildContext context, String? e164) =>
+    _open(context, whatsAppUri(e164));
 
-/// Two compact round buttons (48 dp touch targets) for list rows.
-class ContactActionButtons extends StatelessWidget {
-  const ContactActionButtons({super.key, required this.phone});
+/// Two compact icon buttons: Call and WhatsApp. Nothing when there is no phone.
+/// WhatsApp uses [whatsapp] when set, else [phone].
+class ContactButtons extends StatelessWidget {
+  const ContactButtons({super.key, required this.phone, this.whatsapp});
 
-  final String phone;
+  final String? phone;
+  final String? whatsapp;
 
   @override
   Widget build(BuildContext context) {
+    final wa = (whatsapp?.isNotEmpty ?? false) ? whatsapp : phone;
+    if ((phone == null || phone!.isEmpty) && wa == null) {
+      return const SizedBox.shrink();
+    }
     final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final color = Theme.of(context).colorScheme.primary;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          key: const ValueKey('action-call'),
-          tooltip: l.call,
-          icon: Icon(Icons.call, color: scheme.primary),
-          onPressed: () => callCustomer(context, phone),
-        ),
-        IconButton(
-          key: const ValueKey('action-whatsapp'),
-          tooltip: l.whatsApp,
-          icon: Icon(Icons.chat_outlined, color: scheme.primary),
-          onPressed: () => whatsAppCustomer(context, phone),
-        ),
+        if (phone != null && phone!.isNotEmpty)
+          IconButton(
+            tooltip: l.callAction,
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.call_outlined, color: color),
+            onPressed: () => callPhone(context, phone),
+          ),
+        if (wa != null)
+          IconButton(
+            tooltip: l.whatsAppAction,
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.chat_outlined, color: color),
+            onPressed: () => openWhatsApp(context, wa),
+          ),
       ],
     );
   }

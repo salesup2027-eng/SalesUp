@@ -7,8 +7,126 @@ set -euo pipefail
 # Brand fonts (no-op when assets/fonts/ is already filled).
 bash "$(dirname "$0")/fetch_fonts.sh"
 
+# Phase 2: microphone (voice notes + dictation) and the speech recognition
+# service query (Android 11+ package visibility). Idempotent.
+patch_manifest() {
+  local m=android/app/src/main/AndroidManifest.xml
+  [ -f "$m" ] || return 0
+  if ! grep -q 'android.permission.RECORD_AUDIO' "$m"; then
+    sed -i '0,/<application/s//<uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <application/' "$m"
+  fi
+  if ! grep -q 'android.speech.RecognitionService' "$m"; then
+    if grep -q '<queries>' "$m"; then
+      sed -i '0,/<queries>/s//<queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" \/>\n        <\/intent>/' "$m"
+    else
+      sed -i 's#</manifest>#    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n</manifest>#' "$m"
+    fi
+  fi
+  # 0.4.1: call and WhatsApp buttons (url_launcher, Android 11+ visibility).
+  if ! grep -q 'android.intent.action.DIAL' "$m"; then
+    sed -i '0,/<queries>/s//<queries>\n        <intent>\n            <action android:name="android.intent.action.DIAL" \/>\n            <data android:scheme="tel" \/>\n        <\/intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" \/>\n            <data android:scheme="https" \/>\n        <\/intent>/' "$m"
+  fi
+  grep -q 'android.permission.RECORD_AUDIO' "$m" || { echo "RECORD_AUDIO missing"; exit 1; }
+  grep -q 'android.intent.action.DIAL' "$m" || { echo "Dial query missing"; exit 1; }
+  grep -q 'android.speech.RecognitionService' "$m" || { echo "Speech query missing"; exit 1; }
+}
+
+# 0.5.0: reminders (flutter_local_notifications). Offline scheduled
+# notifications need: boot + exact-alarm permissions, the plugin's
+# receivers, core library desugaring, and a small notification icon that
+# R8 must keep. Idempotent; python3 is on the GitHub runner.
+patch_notifications() {
+  local m=android/app/src/main/AndroidManifest.xml
+  [ -f "$m" ] || return 0
+  python3 - "$m" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+perms = [
+    '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+    '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />',
+    '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />',
+    '<uses-permission android:name="android.permission.USE_EXACT_ALARM" />',
+    '<uses-permission android:name="android.permission.VIBRATE" />',
+]
+add = [x for x in perms if x.split('"')[1] not in s]
+if add:
+    i = s.index('<application')
+    s = s[:i] + '\n    '.join(add) + '\n    ' + s[i:]
+pkg = 'com.dexterous.flutterlocalnotifications.'
+receivers = ''
+if pkg + 'ScheduledNotificationReceiver' not in s:
+    receivers += ('        <receiver android:exported="false" android:name="'
+                  + pkg + 'ScheduledNotificationReceiver" />\n')
+if pkg + 'ScheduledNotificationBootReceiver' not in s:
+    receivers += ('        <receiver android:exported="false" android:name="'
+                  + pkg + 'ScheduledNotificationBootReceiver">\n'
+                  '            <intent-filter>\n'
+                  '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
+                  '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />\n'
+                  '                <action android:name="android.intent.action.QUICKBOOT_POWERON" />\n'
+                  '                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />\n'
+                  '            </intent-filter>\n'
+                  '        </receiver>\n')
+if pkg + 'ActionBroadcastReceiver' not in s:
+    receivers += ('        <receiver android:exported="false" android:name="'
+                  + pkg + 'ActionBroadcastReceiver" />\n')
+if receivers:
+    i = s.rindex('</application>')
+    s = s[:i].rstrip(' ') + receivers + '    ' + s[i:]
+open(p, 'w', encoding='utf-8').write(s)
+PY
+  for x in RECEIVE_BOOT_COMPLETED USE_EXACT_ALARM ScheduledNotificationReceiver \
+      ScheduledNotificationBootReceiver ActionBroadcastReceiver; do
+    grep -q "$x" "$m" || { echo "Notification setup missing: $x"; exit 1; }
+  done
+
+  local gradle=android/app/build.gradle.kts
+  if [ -f "$gradle" ]; then
+    if ! grep -q 'isCoreLibraryDesugaringEnabled' "$gradle"; then
+      sed -i '0,/compileOptions {/s//compileOptions {\n        isCoreLibraryDesugaringEnabled = true/' "$gradle"
+    fi
+    if ! grep -q 'desugar_jdk_libs' "$gradle"; then
+      printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> "$gradle"
+    fi
+  elif [ -f android/app/build.gradle ]; then
+    gradle=android/app/build.gradle
+    if ! grep -q 'coreLibraryDesugaringEnabled' "$gradle"; then
+      sed -i '0,/compileOptions {/s//compileOptions {\n        coreLibraryDesugaringEnabled true/' "$gradle"
+    fi
+    if ! grep -q 'desugar_jdk_libs' "$gradle"; then
+      printf "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n" >> "$gradle"
+    fi
+  fi
+  grep -q 'oreLibraryDesugaringEnabled' "$gradle" || { echo "Could not enable desugaring"; cat "$gradle"; exit 1; }
+  grep -q 'desugar_jdk_libs' "$gradle" || { echo "Desugar library missing"; exit 1; }
+
+  # Small notification icon (white up-arrow) and the R8 keep rule for it.
+  local res=android/app/src/main/res
+  mkdir -p "$res/drawable" "$res/raw"
+  cat > "$res/drawable/ic_notification.xml" <<'EOF3'
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,3 L4,11 L7,11 L7,21 L17,21 L17,11 L20,11 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
+EOF3
+  cat > "$res/raw/keep.xml" <<'EOF3'
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification,@drawable/ic_launcher_foreground" />
+EOF3
+}
+
 if [ -f android/app/build.gradle.kts ] || [ -f android/app/build.gradle ]; then
   echo "android/ already present"
+  patch_manifest
+  patch_notifications
   exit 0
 fi
 
@@ -110,4 +228,6 @@ done
 if grep -rq 'com.salesup.salesup' android; then
   echo "Package rename incomplete"; exit 1
 fi
+patch_manifest
+patch_notifications
 echo "android/ created for com.salesup.app"

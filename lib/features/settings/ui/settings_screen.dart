@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/app_info.dart';
 import '../../../core/brand_mark.dart';
 import '../../../core/customer_code.dart';
 import '../../../core/dialogs.dart';
+import '../../../core/reminders.dart';
+import '../../../core/router.dart';
 import '../../../data/daos/lookups_dao.dart';
 import '../../../data/db/database.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../reminders/notifications/reminder_notifications.dart';
+import 'dictation_language_sheet.dart';
+import 'lookup_list_screen.dart';
 
-/// Phase 1 settings: profile, language, customer codes (decision #9),
+/// Settings: profile, language, theme, follow-ups (default handled-by,
+/// dictation languages: decision #8), customer codes (decision #9),
 /// encryption status. Other decisions appear in the phases that use them.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -75,6 +82,77 @@ class SettingsScreen extends ConsumerWidget {
                   },
                 ),
               ),
+              _Header(l.navFollowUps),
+              ListTile(
+                leading: const Icon(Icons.badge_outlined),
+                title: Text(l.defaultHandledBy),
+                subtitle: Text(s.defaultHandledBy.isEmpty
+                    ? l.notSet
+                    : s.defaultHandledBy),
+                onTap: () async {
+                  final v = await showTextInputDialog(context,
+                      title: l.defaultHandledBy,
+                      initial: s[SettingKeys.defaultHandledBy],
+                      helper: l.defaultHandledByHelper);
+                  if (v != null) {
+                    await repo.set(SettingKeys.defaultHandledBy, v.trim());
+                  }
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.record_voice_over_outlined),
+                title: Text(l.dictationLanguage),
+                subtitle: Text(
+                    '${s.dictationDefault} · ${s.dictationLocales.join(', ')}'),
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (ctx) => const DictationLanguageSheet(),
+                ),
+              ),
+              _Header(l.reminders),
+              ListTile(
+                leading: const Icon(Icons.payments_outlined),
+                title: Text(l.defaultCurrency),
+                trailing: DropdownButton<String>(
+                  value: currencies.contains(s.defaultCurrency)
+                      ? s.defaultCurrency
+                      : currencies.first,
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    for (final c in currencies)
+                      DropdownMenuItem(value: c, child: Text(c)),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) repo.set(SettingKeys.defaultCurrency, v);
+                  },
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.schedule),
+                title: Text(l.defaultReminderTime),
+                subtitle: Text(s.reminderTime),
+                onTap: () async {
+                  final (h, m) = parseHhmm(s.reminderTime);
+                  final t = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay(hour: h, minute: m));
+                  if (t != null) {
+                    await repo.set(
+                        SettingKeys.reminderTime, formatHhmm(t.hour, t.minute));
+                  }
+                },
+              ),
+              const _NotificationsTile(),
+              _Header(l.customerLists),
+              for (final type in editableLookupTypes)
+                ListTile(
+                  leading: const Icon(Icons.list_alt_outlined),
+                  title: Text(lookupListTitle(l, type)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.lookupList(type)),
+                ),
               _Header(l.customerCodes),
               ListTile(
                 leading: const Icon(Icons.tag),
@@ -169,6 +247,51 @@ class _CategoryPrefixes extends ConsumerWidget {
             },
           ),
       ],
+    );
+  }
+}
+
+/// Notifications on/off for this app, and a test button.
+class _NotificationsTile extends StatefulWidget {
+  const _NotificationsTile();
+
+  @override
+  State<_NotificationsTile> createState() => _NotificationsTileState();
+}
+
+class _NotificationsTileState extends State<_NotificationsTile> {
+  bool? _enabled;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  Future<void> _check() async {
+    final v = await NotificationService.instance.areEnabled();
+    if (mounted) setState(() => _enabled = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final service = NotificationService.instance;
+    final on = _enabled ?? false;
+    return ListTile(
+      leading: Icon(on ? Icons.notifications_active_outlined
+          : Icons.notifications_off_outlined,
+          color: on ? null : Theme.of(context).colorScheme.error),
+      title: Text(on ? l.notificationsOn : l.notificationsOff),
+      subtitle: Text(on ? l.testNotificationHint : l.notificationsOffHint),
+      onTap: () async {
+        if (!on) {
+          await service.requestPermission();
+          await _check();
+        } else {
+          await service.showTest(l);
+        }
+      },
     );
   }
 }

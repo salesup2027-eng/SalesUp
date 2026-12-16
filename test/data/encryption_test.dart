@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:salesup/data/db/seed.dart';
 import 'package:salesup/data/db/connection.dart';
 import 'package:salesup/data/db/database.dart';
 
@@ -17,7 +18,7 @@ void main() {
     expect(key, matches(RegExp(r'^[0-9a-f]{64}$')));
 
     final db = AppDatabase(encryptedExecutor(file, key, inBackground: false));
-    expect(await db.select(db.lookups).get(), hasLength(31));
+    expect(await db.select(db.lookups).get(), hasLength(lookupSeed.length));
     await db.into(db.customers).insert(
         CustomersCompanion.insert(code: 'C-0001', name: 'Secret Customer'));
     await db.close();

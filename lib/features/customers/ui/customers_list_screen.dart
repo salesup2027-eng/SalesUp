@@ -5,7 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
+import '../../../data/daos/lookups_dao.dart';
+import '../../../data/db/database.dart';
 import '../../../data/providers.dart';
+import '../../export/excel_export.dart';
+import '../../export/export_sheet.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../providers/customers_providers.dart';
 import 'customer_filter_sheet.dart';
@@ -65,6 +69,29 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
     );
   }
 
+  /// Exports the list exactly as filtered and sorted now.
+  Future<void> _export() async {
+    final l = AppLocalizations.of(context);
+    final filter = ref.read(customerFilterProvider);
+    final today = ref.read(todayProvider);
+    final items =
+        await ref.read(customerRepositoryProvider).list(filter, today: today);
+    final lookups = <String, Lookup>{
+      for (final x in await ref.read(lookupsDaoProvider).getAll()) x.id: x,
+    };
+    if (!mounted) return;
+    await showExportSheet(
+      context,
+      title: l.exportCustomers,
+      summary: filter.isActive
+          ? l.exportCustomersFiltered(items.length)
+          : l.exportCustomersSummary(items.length),
+      fileName: exportFileName('Customers', today),
+      build: (arabic) async =>
+          buildCustomersXlsx(items, lookups: lookups, arabic: arabic),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -77,6 +104,11 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
       appBar: AppBar(
         title: Text(l.customers),
         actions: [
+          IconButton(
+            tooltip: l.exportToExcel,
+            onPressed: _export,
+            icon: const Icon(Icons.ios_share),
+          ),
           IconButton(
             tooltip: l.filters,
             onPressed: _openFilters,
@@ -112,7 +144,11 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
           ),
         ),
       ),
-      body: items.when(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _ClassificationChips(),
+          Expanded(child: items.when(
         data: (list) {
           if (list.isEmpty) {
             return filter.isActive
@@ -122,8 +158,7 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
                     actionLabel: l.clearFilters,
                     onAction: () {
                       _search.clear();
-                      notifier.setSearch('');
-                      notifier.clearFilters();
+                      notifier.clearAll();
                     },
                   )
                 : EmptyState(
@@ -155,6 +190,73 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
           ],
         ),
         error: (e, st) => Center(child: Text('$e')),
+      )),
+        ],
+      ),
+    );
+  }
+}
+
+/// One row of chips under the search bar: status (Lead / Active / …) and
+/// class (A / B / C), each with its count. Tap again to show all.
+class _ClassificationChips extends ConsumerWidget {
+  const _ClassificationChips();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final filter = ref.watch(customerFilterProvider);
+    final notifier = ref.read(customerFilterProvider.notifier);
+    final counts = ref.watch(classificationCountsProvider).value;
+    final statuses =
+        ref.watch(lookupsProvider(LookupTypes.customerStatus)).value ??
+            const <Lookup>[];
+    final classes =
+        ref.watch(lookupsProvider(LookupTypes.customerClass)).value ??
+            const <Lookup>[];
+    String label(Lookup x, int? n) =>
+        '${isAr ? x.labelAr : x.labelEn} · ${n ?? 0}';
+    final selectedStatus =
+        filter.statusIds.length == 1 ? filter.statusIds.first : null;
+    final selectedClass =
+        filter.classIds.length == 1 ? filter.classIds.first : null;
+
+    return SizedBox(
+      height: 52,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+            horizontal: Space.md, vertical: Space.xs),
+        children: [
+          ChoiceChip(
+            label: Text('${l.all} · ${counts?.total ?? 0}'),
+            selected: filter.chipFilterCount == 0,
+            onSelected: (_) {
+              notifier.setStatus(null);
+              notifier.setClass(null);
+            },
+          ),
+          for (final s in statuses)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: Space.sm),
+              child: ChoiceChip(
+                label: Text(label(s, counts?.byStatus[s.id])),
+                selected: selectedStatus == s.id,
+                onSelected: (on) => notifier.setStatus(on ? s.id : null),
+              ),
+            ),
+          const SizedBox(width: Space.md),
+          for (final c in classes)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: Space.sm),
+              child: ChoiceChip(
+                label: Text(label(c, counts?.byClass[c.id])),
+                selected: selectedClass == c.id,
+                onSelected: (on) => notifier.setClass(on ? c.id : null),
+              ),
+            ),
+        ],
       ),
     );
   }

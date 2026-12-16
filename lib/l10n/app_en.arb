@@ -191,20 +191,310 @@
   "themeSystem": "Follow phone",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "call": "Call",
-  "whatsApp": "WhatsApp",
-  "couldNotOpenApp": "Could not open {app} on this phone.",
-  "@couldNotOpenApp": {
+  "newFollowUp": "New follow-up",
+  "editFollowUp": "Edit follow-up",
+  "editFollowUpNo": "Follow-up #{number}",
+  "@editFollowUpNo": {
     "placeholders": {
-      "app": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "logACall": "Log a call",
+  "voiceNote": "Voice note",
+  "voiceNotes": "Voice notes",
+  "voiceNotesCount": "{count, plural, =1{1 voice note} other{{count} voice notes}}",
+  "@voiceNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceNoteNumber": "Voice note {number}",
+  "@voiceNoteNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recordVoiceNote": "Record voice note",
+  "customer": "Customer",
+  "pickCustomer": "Choose customer",
+  "pickCustomerFirst": "Choose a customer first",
+  "contactDate": "Date",
+  "contactTime": "Time",
+  "contactType": "Contact type",
+  "subject": "Subject",
+  "conversation": "Conversation",
+  "outcome": "Outcome",
+  "status": "Status",
+  "nextAction": "Next action",
+  "handledBy": "Handled by",
+  "plusOneDay": "+1 day",
+  "plusThreeDays": "+3 days",
+  "plusOneWeek": "+1 week",
+  "dictate": "Dictate",
+  "dictationStop": "Stop",
+  "dictationListening": "Listening… speak now. The text is a draft; check it before saving.",
+  "dictationUnavailable": "Dictation is not available. Allow the microphone for SalesUp, and check that Google speech services are installed.",
+  "dictationNoSpeech": "No speech heard. Tap Dictate and try again.",
+  "dictationFailed": "Dictation stopped. Try again, or type the text.",
+  "dictationOfflineTitle": "Dictation needs a language pack",
+  "dictationOfflineBody": "There is no internet and this language is not downloaded for offline use.\n\nTo dictate offline, open phone Settings › System › Language & region › Speech › On-device recognition, and download Arabic and English.\n\nYou can still record a voice note: it works offline.",
+  "voiceStarting": "Starting…",
+  "voiceRecording": "Recording",
+  "voicePaused": "Paused",
+  "voiceSaving": "Saving…",
+  "voiceFailed": "Could not start recording.",
+  "micPermissionDenied": "Microphone not allowed. Allow it in phone Settings › Apps › SalesUp › Permissions.",
+  "voicePause": "Pause",
+  "voiceResume": "Resume",
+  "voiceStop": "Save",
+  "voicePlay": "Play",
+  "voiceFileMissing": "Audio file not found",
+  "deleteVoiceNoteTitle": "Delete voice note?",
+  "deleteVoiceNoteBody": "The recording is removed from this follow-up when you save.",
+  "deleteFollowUpTitle": "Delete follow-up?",
+  "deleteFollowUpBody": "It will be hidden from lists and reports. You can undo right after.",
+  "discardChangesTitle": "Discard changes?",
+  "discardChangesBody": "Your changes and new recordings on this screen will be lost.",
+  "discard": "Discard",
+  "followUpSaved": "Follow-up saved",
+  "followUpDeleted": "Follow-up deleted",
+  "changeStatus": "Change status",
+  "statusChangedTo": "Status: {status}",
+  "@statusChangedTo": {
+    "placeholders": {
+      "status": {
         "type": "String"
       }
     }
   },
-  "nextOn": "Next {date}",
-  "@nextOn": {
+  "searchFollowUpsHint": "Search customer, subject, notes",
+  "noFollowUpsYet": "No follow-ups yet. Tap + to log the first one.",
+  "noFollowUpsMatch": "No follow-ups match your search or filters.",
+  "overdueOnly": "Overdue only",
+  "anyDate": "Any date",
+  "defaultHandledBy": "Default \"Handled by\"",
+  "defaultHandledByHelper": "Leave empty to use your name",
+  "dictationLanguage": "Dictation languages",
+  "dictationLanguageHelp": "Up to three languages appear on the dictation switch. The selected one is the default.",
+  "phoneLanguages": "Phone languages",
+  "callAction": "Call",
+  "whatsAppAction": "WhatsApp",
+  "cannotOpenApp": "Could not open the app on this phone.",
+  "addItem": "Add item",
+  "renameItem": "Edit item",
+  "labelEnglish": "Name in English",
+  "labelArabic": "Name in Arabic",
+  "hidden": "Hidden",
+  "listEditorHelp": "Tap to rename. Switch off to hide an item from new records (old records keep it). Drag to reorder.",
+  "customerLists": "Customer lists",
+  "customerClass": "Class",
+  "customerType": "Customer type",
+  "customerStatus": "Status",
+  "productInterest": "Product interest",
+  "leadSource": "Lead source",
+  "assignedSalesperson": "Assigned salesperson",
+  "registrationDate": "Registration date",
+  "sectionBasic": "Basic details",
+  "sectionContact": "Contact",
+  "sectionAddress": "Address",
+  "sectionClassification": "Classification",
+  "sectionBusiness": "Business and credit",
+  "nameOtherLanguage": "Name in other language (Arabic / English)",
+  "contactPerson": "Contact person",
+  "jobTitle": "Job title",
+  "phone2": "Phone 2",
+  "whatsAppNumber": "WhatsApp number",
+  "whatsAppNumberHelper": "Leave blank if it is the same as the phone",
+  "email": "Email",
+  "invalidEmail": "Check the email address",
+  "stateLabel": "State",
+  "address": "Address",
+  "commercialRegNo": "Commercial registration no.",
+  "taxNo": "Tax no.",
+  "creditLimit": "Credit limit",
+  "currency": "Currency",
+  "paymentTerms": "Payment terms",
+  "paymentTermsHelper": "e.g. Cash, 30 days, 50% advance",
+  "phoneRequired": "Enter at least one phone number",
+  "invalidAmount": "Enter a valid amount",
+  "reminders": "Reminders",
+  "newReminder": "New reminder",
+  "editReminder": "Edit reminder",
+  "paymentReminder": "Payment reminder",
+  "reminderMeeting": "Meeting",
+  "reminderPayment": "Payment due",
+  "reminderCall": "Follow-up call",
+  "kindMeetingShort": "Meeting",
+  "kindPaymentShort": "Payment",
+  "kindCallShort": "Call",
+  "chooseCustomer": "Choose customer",
+  "date": "Date",
+  "time": "Time",
+  "location": "Location",
+  "amount": "Amount",
+  "repeat": "Repeat",
+  "repeatNone": "Does not repeat",
+  "repeatWeekly": "Every week",
+  "repeatMonthly": "Every month",
+  "alertBefore": "Alert me",
+  "alertAtTime": "At the time",
+  "alertMinutesBefore": "{n} min before",
+  "@alertMinutesBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "alertHoursBefore": "{n, plural, =1{1 hour before} other{{n} hours before}}",
+  "@alertHoursBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "alertDaysBefore": "{n, plural, =1{1 day before} other{{n} days before}}",
+  "@alertDaysBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noAlertsHint": "No alert: the reminder only shows in the app.",
+  "dayOffWarning": "{day} is a day off. Choose another day?",
+  "@dayOffWarning": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "holidayWarning": "This date is a holiday. Choose another day?",
+  "reminderNeedsCustomer": "Choose a customer or type a subject",
+  "reminderSaved": "Reminder saved",
+  "reminderDone": "Marked as done",
+  "reminderDoneNext": "Done. Next one: {date}",
+  "@reminderDoneNext": {
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderIsDone": "This reminder is done.",
+  "reminderDeleted": "Reminder deleted",
+  "deleteReminderTitle": "Delete reminder?",
+  "deleteReminderBody": "Its alerts are removed from the phone. You can undo right after.",
+  "markDone": "Done",
+  "snooze": "Snooze",
+  "snoozeOneHour": "Snooze 1 hour",
+  "snoozeThreeHours": "Snooze 3 hours",
+  "snoozeTomorrow": "Tomorrow at {time}",
+  "@snoozeTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "snoozedUntil": "Snoozed until {time}",
+  "@snoozedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reschedule": "Reschedule",
+  "rescheduledTo": "Moved to {when}",
+  "@rescheduledTo": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "More actions",
+  "allOpen": "All open",
+  "allTypes": "All types",
+  "upcoming": "Upcoming",
+  "doneLabel": "Done",
+  "noReminders": "No reminders here.",
+  "paymentsShort": "Payments",
+  "paymentsUpcomingTotal": "{count, plural, =0{No payments due} =1{1 payment due · {total}} other{{count} payments due · {total}}}",
+  "@paymentsUpcomingTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsOverdueTotal": "{count, plural, =1{1 payment overdue · {total}} other{{count} payments overdue · {total}}}",
+  "@paymentsOverdueTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersChannel": "Reminders",
+  "remindersChannelDescription": "Meetings, payments due and follow-up calls",
+  "defaultCurrency": "Default currency",
+  "defaultReminderTime": "Default reminder time",
+  "notificationsOn": "Notifications are on",
+  "notificationsOff": "Notifications are off",
+  "notificationsOffHint": "Tap to allow, or turn them on in Android Settings › Apps › SalesUp.",
+  "testNotificationHint": "Tap to send a test notification",
+  "testNotificationTitle": "SalesUp reminders work",
+  "testNotificationBody": "You will get alerts like this one, even offline.",
+  "exportToExcel": "Export to Excel",
+  "exportCustomers": "Export customers",
+  "exportReminders": "Export reminders",
+  "exportCustomersSummary": "{count, plural, =0{No customers} =1{1 customer} other{{count} customers}}, all columns of the Customers sheet plus registration data.",
+  "@exportCustomersSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportCustomersFiltered": "{count, plural, =0{No customers} =1{1 customer} other{{count} customers}} (the list as filtered now).",
+  "@exportCustomersFiltered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportRemindersSummary": "{count, plural, =0{No reminders} =1{1 reminder} other{{count} reminders}} (the list as shown now).",
+  "@exportRemindersSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportHeaders": "Column headers",
+  "exportShareHint": "Share sends the .xlsx file to WhatsApp, Gmail, Drive or any app you choose.",
+  "exportShare": "Share Excel file",
+  "exportFailed": "Export failed: {error}",
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
         "type": "String"
       }
     }

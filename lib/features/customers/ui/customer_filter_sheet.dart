@@ -37,6 +37,8 @@ class CustomerFilterSheet extends ConsumerWidget {
         ref.watch(lookupsProvider(LookupTypes.category)).value ?? const <Lookup>[];
     final sources =
         ref.watch(lookupsProvider(LookupTypes.source)).value ?? const <Lookup>[];
+    final types = ref.watch(lookupsProvider(LookupTypes.customerType)).value ??
+        const <Lookup>[];
     final matches = ref.watch(customersListProvider).value?.length ?? 0;
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
     String label(Lookup x) => isAr ? x.labelAr : x.labelEn;
@@ -86,7 +88,7 @@ class CustomerFilterSheet extends ConsumerWidget {
                         ),
                     ],
                   ),
-                  section(l.category),
+                  section(l.productInterest),
                   Wrap(
                     spacing: Space.sm,
                     runSpacing: Space.sm,
@@ -94,12 +96,25 @@ class CustomerFilterSheet extends ConsumerWidget {
                       for (final c in categories)
                         FilterChip(
                           label: Text(label(c)),
-                          selected: filter.categoryIds.contains(c.id),
-                          onSelected: (_) => notifier.toggleCategory(c.id),
+                          selected: filter.productIds.contains(c.id),
+                          onSelected: (_) => notifier.toggleProduct(c.id),
                         ),
                     ],
                   ),
-                  section(l.source),
+                  section(l.customerType),
+                  Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.sm,
+                    children: [
+                      for (final t in types)
+                        FilterChip(
+                          label: Text(label(t)),
+                          selected: filter.typeIds.contains(t.id),
+                          onSelected: (_) => notifier.toggleType(t.id),
+                        ),
+                    ],
+                  ),
+                  section(l.leadSource),
                   Wrap(
                     spacing: Space.sm,
                     runSpacing: Space.sm,

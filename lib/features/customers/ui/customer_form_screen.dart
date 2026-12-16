@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/clock.dart';
-import '../../../core/contact_actions.dart';
 import '../../../core/dialogs.dart';
+import '../../../core/contact_actions.dart';
 import '../../../core/phone.dart';
+import '../../../core/reminders.dart';
+import '../../../core/router.dart';
+import '../../../core/theme.dart';
+import '../../../core/widgets.dart';
 import '../../../data/daos/customers_dao.dart';
 import '../../../data/daos/lookups_dao.dart';
 import '../../../data/db/database.dart';
@@ -13,7 +18,8 @@ import '../../../data/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import 'customers_list_screen.dart' show deletedResultPrefix;
 
-/// Add / edit customer (Excel Customers A–I, M).
+/// Add / edit customer: Excel Customers A–I, M plus the registration data
+/// and classification added in 0.5.0. Required: name and one phone.
 class CustomerFormScreen extends ConsumerStatefulWidget {
   const CustomerFormScreen({super.key, this.customerId});
 
@@ -31,8 +37,24 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   final _city = TextEditingController();
   final _manager = TextEditingController();
   final _notes = TextEditingController();
-  String? _categoryId;
+  final _nameAlt = TextEditingController();
+  final _contactPerson = TextEditingController();
+  final _jobTitle = TextEditingController();
+  final _phone2 = TextEditingController();
+  final _whatsapp = TextEditingController();
+  final _email = TextEditingController();
+  final _state = TextEditingController();
+  final _address = TextEditingController();
+  final _crNo = TextEditingController();
+  final _taxNo = TextEditingController();
+  final _creditLimit = TextEditingController();
+  final _paymentTerms = TextEditingController();
   String? _sourceId;
+  String? _classId;
+  String? _typeId;
+  String? _statusId;
+  List<String> _productIds = [];
+  String _creditCurrency = 'SDG';
   String _dateAdded = todayIso();
   Customer? _existing;
   bool _loading = true;
@@ -47,11 +69,14 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   }
 
   Future<void> _load() async {
+    final settings = await ref.read(settingsRepositoryProvider).get();
+    _creditCurrency = settings.defaultCurrency;
     if (_isNew) {
-      final settings = await ref.read(settingsRepositoryProvider).get();
       _manager.text = settings.userName;
     } else {
-      final c = await ref.read(customerRepositoryProvider).getById(widget.customerId!);
+      final c = await ref
+          .read(customerRepositoryProvider)
+          .getById(widget.customerId!);
       if (c != null) {
         _existing = c;
         _name.text = c.name;
@@ -60,9 +85,30 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
         _city.text = c.city ?? '';
         _manager.text = c.accountManager ?? '';
         _notes.text = c.notes ?? '';
-        _categoryId = c.categoryId;
         _sourceId = c.sourceId;
         _dateAdded = c.dateAdded ?? _dateAdded;
+        _nameAlt.text = c.nameAlt ?? '';
+        _contactPerson.text = c.contactPerson ?? '';
+        _jobTitle.text = c.jobTitle ?? '';
+        _phone2.text = c.phone2Raw ?? formatPhoneDisplay(c.phone2);
+        _whatsapp.text = c.whatsappRaw ?? formatPhoneDisplay(c.whatsapp);
+        _email.text = c.email ?? '';
+        _state.text = c.state ?? '';
+        _address.text = c.address ?? '';
+        _crNo.text = c.commercialRegNo ?? '';
+        _taxNo.text = c.taxNo ?? '';
+        _creditLimit.text = c.creditLimit == null
+            ? ''
+            : NumberFormat('#,##0.##', 'en').format(c.creditLimit);
+        _creditCurrency = c.creditCurrency ?? _creditCurrency;
+        _paymentTerms.text = c.paymentTerms ?? '';
+        _classId = c.classId;
+        _typeId = c.typeId;
+        _statusId = c.statusId;
+        _productIds = splitIds(c.productIds);
+        if (_productIds.isEmpty && c.categoryId != null) {
+          _productIds = [c.categoryId!];
+        }
       }
     }
     if (mounted) setState(() => _loading = false);
@@ -70,7 +116,26 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _phone, _company, _city, _manager, _notes]) {
+    for (final c in [
+      _name,
+      _phone,
+      _company,
+      _city,
+      _manager,
+      _notes,
+      _nameAlt,
+      _contactPerson,
+      _jobTitle,
+      _phone2,
+      _whatsapp,
+      _email,
+      _state,
+      _address,
+      _crNo,
+      _taxNo,
+      _creditLimit,
+      _paymentTerms,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -92,22 +157,35 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
     final l = AppLocalizations.of(context);
     final repo = ref.read(customerRepositoryProvider);
     final phone = normalizePhone(_phone.text);
+    final phone2 = normalizePhone(_phone2.text);
+    final whatsapp = normalizePhone(_whatsapp.text);
+    final numbers = [
+      ?phone.normalized,
+      ?phone2.normalized,
+      ?whatsapp.normalized,
+    ];
+    if (numbers.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.phoneRequired)));
+      return;
+    }
 
     setState(() => _saving = true);
     try {
-      if (phone.normalized != null) {
-        final dup = await repo.findDuplicatePhone(phone.normalized!,
-            excludeId: widget.customerId);
-        if (dup != null) {
-          if (!mounted) return;
-          final ok = await showConfirmDialog(
-            context,
-            title: l.duplicatePhoneTitle,
-            body: l.duplicatePhoneBody(dup.name, dup.code),
-            confirmLabel: l.saveAnyway,
-          );
-          if (!ok) return;
-        }
+      final dup = await repo.findDuplicateAnyPhone(
+        numbers,
+        excludeId: widget.customerId,
+      );
+      if (dup != null) {
+        if (!mounted) return;
+        final ok = await showConfirmDialog(
+          context,
+          title: l.duplicatePhoneTitle,
+          body: l.duplicatePhoneBody(dup.name, dup.code),
+          confirmLabel: l.saveAnyway,
+        );
+        if (!ok) return;
       }
 
       final draft = CustomerDraft(
@@ -116,11 +194,30 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
         phoneRaw: _phone.text,
         company: _company.text,
         city: _city.text,
-        categoryId: _categoryId,
+        categoryId: _productIds.isEmpty ? null : _productIds.first,
         sourceId: _sourceId,
         dateAdded: _dateAdded,
         accountManager: _manager.text,
         notes: _notes.text,
+        nameAlt: _nameAlt.text,
+        contactPerson: _contactPerson.text,
+        jobTitle: _jobTitle.text,
+        phone2: phone2.normalized,
+        phone2Raw: _phone2.text,
+        whatsapp: whatsapp.normalized,
+        whatsappRaw: _whatsapp.text,
+        email: _email.text,
+        state: _state.text,
+        address: _address.text,
+        commercialRegNo: _crNo.text,
+        taxNo: _taxNo.text,
+        classId: _classId,
+        typeId: _typeId,
+        statusId: _statusId,
+        productIds: _productIds,
+        creditLimit: parseAmount(_creditLimit.text),
+        creditCurrency: _creditCurrency,
+        paymentTerms: _paymentTerms.text,
       );
       if (_isNew) {
         await repo.create(draft);
@@ -153,16 +250,96 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    final categories =
-        ref.watch(lookupsProvider(LookupTypes.category)).value ?? const <Lookup>[];
-    final sources =
-        ref.watch(lookupsProvider(LookupTypes.source)).value ?? const <Lookup>[];
+    List<Lookup> lookups(String type) =>
+        ref.watch(lookupsProvider(type)).value ?? const <Lookup>[];
+    final products = lookups(LookupTypes.category);
+    final sources = lookups(LookupTypes.source);
+    final classes = lookups(LookupTypes.customerClass);
+    final types = lookups(LookupTypes.customerType);
+    final statuses = lookups(LookupTypes.customerStatus);
     String label(Lookup x) => isAr ? x.labelAr : x.labelEn;
+    final theme = Theme.of(context);
+    const gap = SizedBox(height: 12);
+    final waNumber = (_existing?.whatsapp?.isNotEmpty ?? false)
+        ? _existing!.whatsapp
+        : _existing?.phone;
+
+    Widget section(String title) => Padding(
+      padding: const EdgeInsetsDirectional.only(top: 20, bottom: 8),
+      child: Text(
+        title,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+
+    Widget text(
+      TextEditingController c,
+      String labelText, {
+      TextInputType? keyboard,
+      IconData? icon,
+      String? helper,
+      String? Function(String?)? validator,
+      bool words = false,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextFormField(
+        controller: c,
+        decoration: InputDecoration(
+          labelText: labelText,
+          helperText: helper,
+          prefixIcon: icon == null ? null : Icon(icon),
+        ),
+        keyboardType: keyboard,
+        textCapitalization: words
+            ? TextCapitalization.words
+            : TextCapitalization.none,
+        textInputAction: TextInputAction.next,
+        validator: validator,
+      ),
+    );
+
+    String? phoneValidator(String? v) =>
+        normalizePhone(v).valid ? null : l.invalidPhone;
+
+    Widget choiceChips(
+      List<Lookup> items,
+      String? selected,
+      void Function(String?) onPick,
+    ) => Wrap(
+      spacing: Space.sm,
+      runSpacing: Space.sm,
+      children: [
+        for (final x in items)
+          ChoiceChip(
+            label: Text(label(x)),
+            selected: selected == x.id,
+            onSelected: (on) => setState(() => onPick(on ? x.id : null)),
+          ),
+      ],
+    );
 
     return Scaffold(
       appBar: AppBar(
         title: Text(_isNew ? l.newCustomer : l.editCustomer),
         actions: [
+          if (!_isNew && _existing != null)
+            IconButton(
+              tooltip: l.newReminder,
+              icon: const Icon(Icons.alarm_add),
+              onPressed: () => context.push(
+                Routes.newReminder(customerId: widget.customerId),
+              ),
+            ),
+          if (!_isNew && _existing != null)
+            IconButton(
+              tooltip: l.newFollowUp,
+              icon: const Icon(Icons.edit_note),
+              onPressed: () => context.push(
+                Routes.newFollowUp(customerId: widget.customerId),
+              ),
+            ),
           if (!_isNew && _existing != null)
             IconButton(
               tooltip: l.delete,
@@ -178,115 +355,230 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
-                  InputDecorator(
-                    decoration: InputDecoration(labelText: l.customerCode),
-                    child: Text(_existing?.code ?? l.codeAssignedOnSave),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: l.customerCode,
+                          ),
+                          child: Text(
+                            _existing?.code ?? l.codeAssignedOnSave,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: InkWell(
+                          onTap: _pickDate,
+                          child: InputDecorator(
+                            decoration: InputDecoration(
+                              labelText: l.registrationDate,
+                              suffixIcon: const Icon(Icons.calendar_today),
+                            ),
+                            child: Text(_dateAdded),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  if (!_isNew && (_existing?.phone ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                  section(l.sectionBasic),
+                  text(
+                    _name,
+                    '${l.name} *',
+                    words: true,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? l.requiredField
+                        : null,
+                  ),
+                  text(_nameAlt, l.nameOtherLanguage, words: true),
+                  text(_company, l.company),
+                  text(_contactPerson, l.contactPerson, words: true),
+                  text(_jobTitle, l.jobTitle),
+                  section(l.sectionContact),
+                  text(
+                    _phone,
+                    '${l.phone} *',
+                    keyboard: TextInputType.phone,
+                    icon: Icons.phone,
+                    helper: l.phoneHelper,
+                    validator: phoneValidator,
+                  ),
+                  text(
+                    _phone2,
+                    l.phone2,
+                    keyboard: TextInputType.phone,
+                    icon: Icons.phone_outlined,
+                    validator: phoneValidator,
+                  ),
+                  text(
+                    _whatsapp,
+                    l.whatsAppNumber,
+                    keyboard: TextInputType.phone,
+                    icon: Icons.chat_outlined,
+                    helper: l.whatsAppNumberHelper,
+                    validator: phoneValidator,
+                  ),
+                  if (_existing?.phone != null || waNumber != null) ...[
                     Row(
                       children: [
-                        Expanded(
-                          child: FilledButton.tonalIcon(
-                            key: const ValueKey('form-call'),
-                            onPressed: () =>
-                                callCustomer(context, _existing!.phone),
-                            icon: const Icon(Icons.call),
-                            label: Text(l.call),
+                        if (_existing?.phone != null)
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () =>
+                                  callPhone(context, _existing!.phone),
+                              icon: const Icon(Icons.call_outlined),
+                              label: Text(l.callAction),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton.tonalIcon(
-                            key: const ValueKey('form-whatsapp'),
-                            onPressed: () =>
-                                whatsAppCustomer(context, _existing!.phone),
-                            icon: const Icon(Icons.chat_outlined),
-                            label: Text(l.whatsApp),
+                        if (_existing?.phone != null && waNumber != null)
+                          const SizedBox(width: 12),
+                        if (waNumber != null)
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () => openWhatsApp(context, waNumber),
+                              icon: const Icon(Icons.chat_outlined),
+                              label: Text(l.whatsAppAction),
+                            ),
                           ),
-                        ),
                       ],
                     ),
+                    gap,
                   ],
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _name,
-                    decoration: InputDecoration(labelText: '${l.name} *'),
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? l.requiredField : null,
+                  text(
+                    _email,
+                    l.email,
+                    keyboard: TextInputType.emailAddress,
+                    icon: Icons.alternate_email,
+                    validator: (v) {
+                      final t = v?.trim() ?? '';
+                      if (t.isEmpty) return null;
+                      return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(t)
+                          ? null
+                          : l.invalidEmail;
+                    },
                   ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _phone,
-                    decoration: InputDecoration(
-                      labelText: l.phone,
-                      helperText: l.phoneHelper,
-                      prefixIcon: const Icon(Icons.phone),
-                    ),
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.next,
-                    validator: (v) => normalizePhone(v).valid ? null : l.invalidPhone,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _company,
-                    decoration: InputDecoration(labelText: l.company),
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _city,
-                    decoration: InputDecoration(labelText: l.city),
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                  ),
-                  const SizedBox(height: 12),
+                  section(l.sectionAddress),
+                  text(_state, l.stateLabel, words: true),
+                  text(_city, l.city, words: true),
+                  text(_address, l.address),
+                  section(l.sectionClassification),
+                  Text(l.customerClass, style: theme.textTheme.labelLarge),
+                  const SizedBox(height: Space.sm),
+                  choiceChips(classes, _classId, (v) => _classId = v),
+                  gap,
+                  Text(l.customerStatus, style: theme.textTheme.labelLarge),
+                  const SizedBox(height: Space.sm),
+                  choiceChips(statuses, _statusId, (v) => _statusId = v),
+                  gap,
                   DropdownButtonFormField<String?>(
-                    key: ValueKey('cat-${categories.length}'),
-                    initialValue: categories.any((c) => c.id == _categoryId)
-                        ? _categoryId
+                    isExpanded: true,
+                    key: ValueKey('type-${types.length}'),
+                    initialValue: types.any((t) => t.id == _typeId)
+                        ? _typeId
                         : null,
-                    decoration: InputDecoration(labelText: l.category),
+                    decoration: InputDecoration(labelText: l.customerType),
                     items: [
-                      DropdownMenuItem<String?>(value: null, child: Text(l.none)),
-                      for (final c in categories)
-                        DropdownMenuItem<String?>(value: c.id, child: Text(label(c))),
+                      DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text(l.none),
+                      ),
+                      for (final t in types)
+                        DropdownMenuItem<String?>(
+                          value: t.id,
+                          child: Text(label(t)),
+                        ),
                     ],
-                    onChanged: (v) => setState(() => _categoryId = v),
+                    onChanged: (v) => setState(() => _typeId = v),
                   ),
-                  const SizedBox(height: 12),
+                  gap,
+                  Text(l.productInterest, style: theme.textTheme.labelLarge),
+                  const SizedBox(height: Space.sm),
+                  Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.sm,
+                    children: [
+                      for (final p in products)
+                        FilterChip(
+                          label: Text(label(p)),
+                          selected: _productIds.contains(p.id),
+                          onSelected: (on) => setState(() {
+                            _productIds = [..._productIds];
+                            on
+                                ? _productIds.add(p.id)
+                                : _productIds.remove(p.id);
+                          }),
+                        ),
+                    ],
+                  ),
+                  section(l.sectionBusiness),
                   DropdownButtonFormField<String?>(
+                    isExpanded: true,
                     key: ValueKey('src-${sources.length}'),
-                    initialValue:
-                        sources.any((s) => s.id == _sourceId) ? _sourceId : null,
-                    decoration: InputDecoration(labelText: l.source),
+                    initialValue: sources.any((s) => s.id == _sourceId)
+                        ? _sourceId
+                        : null,
+                    decoration: InputDecoration(labelText: l.leadSource),
                     items: [
-                      DropdownMenuItem<String?>(value: null, child: Text(l.none)),
+                      DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text(l.none),
+                      ),
                       for (final s in sources)
-                        DropdownMenuItem<String?>(value: s.id, child: Text(label(s))),
+                        DropdownMenuItem<String?>(
+                          value: s.id,
+                          child: Text(label(s)),
+                        ),
                     ],
                     onChanged: (v) => setState(() => _sourceId = v),
                   ),
-                  const SizedBox(height: 12),
-                  InkWell(
-                    onTap: _pickDate,
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: l.dateAdded,
-                        suffixIcon: const Icon(Icons.calendar_today),
+                  gap,
+                  text(_manager, l.assignedSalesperson, words: true),
+                  text(_crNo, l.commercialRegNo),
+                  text(_taxNo, l.taxNo),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: text(
+                          _creditLimit,
+                          l.creditLimit,
+                          keyboard: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          validator: (v) => (parseAmount(v)?.isNaN ?? false)
+                              ? l.invalidAmount
+                              : null,
+                        ),
                       ),
-                      child: Text(_dateAdded),
-                    ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 110,
+                        child: DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: currencies.contains(_creditCurrency)
+                              ? _creditCurrency
+                              : currencies.first,
+                          decoration: InputDecoration(labelText: l.currency),
+                          items: [
+                            for (final c in currencies)
+                              DropdownMenuItem(value: c, child: Text(c)),
+                          ],
+                          onChanged: (v) => setState(
+                            () => _creditCurrency = v ?? _creditCurrency,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _manager,
-                    decoration: InputDecoration(labelText: l.accountManager),
-                    textInputAction: TextInputAction.next,
+                  text(
+                    _paymentTerms,
+                    l.paymentTerms,
+                    helper: l.paymentTermsHelper,
                   ),
-                  const SizedBox(height: 12),
+                  section(l.notes),
                   TextFormField(
                     controller: _notes,
                     decoration: InputDecoration(labelText: l.notes),
@@ -298,37 +590,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
             ),
       bottomNavigationBar: _loading
           ? null
-          : Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom,
-              ),
-              child: Material(
-                elevation: 3,
-                color: Theme.of(context).colorScheme.surface,
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: FilledButton.icon(
-                        key: const ValueKey('customer-save'),
-                        onPressed: _saving ? null : _save,
-                        icon: _saving
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Icon(Icons.check),
-                        label: Text(l.save),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          : SaveBar(label: l.save, saving: _saving, onPressed: _save),
     );
   }
 }

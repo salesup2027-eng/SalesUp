@@ -40,6 +40,18 @@ class CustomerRepository {
   Future<Customer?> findDuplicatePhone(String phone, {String? excludeId}) =>
       _dao.findByPhone(phone, excludeId: excludeId);
 
+  /// Another customer using any of [phones] (phone, 2nd phone, WhatsApp).
+  Future<Customer?> findDuplicateAnyPhone(Iterable<String> phones,
+          {String? excludeId}) =>
+      _dao.findByAnyPhone(phones, excludeId: excludeId);
+
+  Stream<ClassificationCounts> watchClassificationCounts() =>
+      _dao.watchClassificationCounts();
+
+  /// The list as shown (search, filters, sort), once (Excel export).
+  Future<List<CustomerListItem>> list(CustomerFilter filter, {String? today}) =>
+      _dao.watchList(filter, today: today).first;
+
   /// Creates a customer; the code (C-0001 …) comes from the code settings.
   Future<Customer> create(CustomerDraft draft) async {
     final settings = await _settings.get();
