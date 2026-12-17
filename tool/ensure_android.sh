@@ -135,10 +135,39 @@ EOF3
 EOF3
 }
 
+# 0.6.1: one fixed signing key for every build (tool/signing/salesup.keystore).
+# Before this, CI signed with a debug key kept only in the Actions cache;
+# when that cache was lost a new key was made and Android refused the
+# update ("App not installed"). The key now lives in the project, so every
+# future APK installs over the previous one. Idempotent.
+patch_signing() {
+  local ks=tool/signing/salesup.keystore
+  [ -f "$ks" ] || { echo "Signing key $ks missing"; exit 1; }
+  # Same key where the Android Gradle plugin looks for the debug key.
+  mkdir -p "$HOME/.android"
+  cp "$ks" "$HOME/.android/debug.keystore"
+  local gradle=android/app/build.gradle.kts
+  if [ -f "$gradle" ]; then
+    if ! grep -q 'salesup.keystore' "$gradle"; then
+      sed -i '0,/^android {$/s//android {\n    signingConfigs {\n        getByName("debug") {\n            storeFile = file("..\/..\/tool\/signing\/salesup.keystore")\n            storePassword = "android"\n            keyAlias = "androiddebugkey"\n            keyPassword = "android"\n        }\n    }/' "$gradle"
+    fi
+    grep -q 'salesup.keystore' "$gradle" || { echo "Could not set signing key"; cat "$gradle"; exit 1; }
+    grep -q 'signingConfig = signingConfigs.getByName("debug")' "$gradle" \
+      || { echo "Release build is not signed with the SalesUp key"; grep -n signingConfig "$gradle"; exit 1; }
+  elif [ -f android/app/build.gradle ]; then
+    gradle=android/app/build.gradle
+    if ! grep -q 'salesup.keystore' "$gradle"; then
+      sed -i "0,/^android {\$/s//android {\n    signingConfigs {\n        debug {\n            storeFile file('..\/..\/tool\/signing\/salesup.keystore')\n            storePassword 'android'\n            keyAlias 'androiddebugkey'\n            keyPassword 'android'\n        }\n    }/" "$gradle"
+    fi
+    grep -q 'salesup.keystore' "$gradle" || { echo "Could not set signing key"; exit 1; }
+  fi
+}
+
 if [ -f android/app/build.gradle.kts ] || [ -f android/app/build.gradle ]; then
   echo "android/ already present"
   patch_manifest
   patch_notifications
+  patch_signing
   exit 0
 fi
 
@@ -242,4 +271,5 @@ if grep -rq 'com.salesup.salesup' android; then
 fi
 patch_manifest
 patch_notifications
+patch_signing
 echo "android/ created for com.salesup.app"

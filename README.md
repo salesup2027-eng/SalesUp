@@ -14,7 +14,7 @@ Phase 1 – project setup, encrypted database, customers. See `CHANGELOG.md`.
 2. Open the file. If Android asks, allow "Install unknown apps" for your browser or Files app.
 3. Open SalesUp. No internet or login is needed.
 
-Updates: install the newer APK over the old one; data is kept. Until the Phase 7 release key exists, builds are signed with a CI key, so if Android ever says "App not installed" when updating, the signing key changed and you must uninstall first (this deletes the data).
+Updates: install the newer APK over the old one; data is kept. Since 0.6.1 every build is signed with the same key (tool/signing/salesup.keystore, applied by tool/ensure_android.sh), so updates always install over the old app. Do not delete or replace that file: a different key means Android refuses the update ("App not installed") and the app must be uninstalled, which deletes its data. Export to Excel before any uninstall.
 
 ## Build
 

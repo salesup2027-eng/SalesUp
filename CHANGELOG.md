@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 – One fixed signing key (2026-12-17)
+
+- Every APK is now signed with the same key, kept in the project (tool/signing/salesup.keystore) and set by tool/ensure_android.sh. Before, the key lived only in the GitHub Actions cache; it was lost between build 10 and build 11, so Android said "App not installed" when updating. This is the last time an uninstall is needed; from now on every new APK installs over the old one and keeps the data.
+- App the same as 0.6.0 (product catalog, new status list).
+
 ## 0.6.0 – Product catalog, new customer status list (2026-12-17)
 
 - Product catalog (Settings › Products, and "Products" in the "+" sheet): code P-0001 …, name, name in the other language, category (the Product interest list: Gensets, Solar, Tractors, Spare parts …), brand, model, price in SDG and USD, stock on hand (optional), notes, "Offered for sale" switch. Search by name, code, brand or model; category chips; counts of interested customers and units owned. Delete with Undo; codes are never reused.

@@ -19,5 +19,6 @@ lib/l10n/gen/
 android/key.properties
 *.jks
 *.keystore
+# SalesUp's fixed signing key must be committed (see tool/ensure_android.sh).
+!tool/signing/salesup.keystore
 android/local.properties
-
