@@ -101,6 +101,18 @@ PY
   grep -q 'oreLibraryDesugaringEnabled' "$gradle" || { echo "Could not enable desugaring"; cat "$gradle"; exit 1; }
   grep -q 'desugar_jdk_libs' "$gradle" || { echo "Desugar library missing"; exit 1; }
 
+  # 0.5.1: flutter_local_notifications 23 and androidx.core 1.19 need
+  # compileSdk 37+. Raise compileSdk only (targetSdk and minSdk unchanged).
+  if [ -f android/app/build.gradle.kts ]; then
+    sed -i -E 's/compileSdk = flutter\.compileSdkVersion$/compileSdk = maxOf(flutter.compileSdkVersion, 37)/' android/app/build.gradle.kts
+    grep -qE 'compileSdk = (maxOf\(flutter\.compileSdkVersion, 37\)|3[7-9]|[4-9][0-9])' android/app/build.gradle.kts \
+      || { echo "Could not set compileSdk 37"; grep -n compileSdk android/app/build.gradle.kts; exit 1; }
+  elif [ -f android/app/build.gradle ]; then
+    sed -i -E 's/compileSdk(Version)? *=? *flutter\.compileSdkVersion$/compileSdk Math.max(flutter.compileSdkVersion, 37)/' android/app/build.gradle
+    grep -qE 'compileSdk Math\.max|compileSdk(Version)? *=? *(3[7-9]|[4-9][0-9])' android/app/build.gradle \
+      || { echo "Could not set compileSdk 37"; exit 1; }
+  fi
+
   # Small notification icon (white up-arrow) and the R8 keep rule for it.
   local res=android/app/src/main/res
   mkdir -p "$res/drawable" "$res/raw"

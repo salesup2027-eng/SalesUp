@@ -1,7 +1,7 @@
 name: salesup
 description: SalesUp – offline customer follow-up for sales and after-sales teams.
 publish_to: 'none'
-version: 0.5.0+7
+version: 0.5.1+8
 
 environment:
   sdk: ^3.10.0

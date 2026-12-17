@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 – Build fix (2026-12-16)
+
+- Android: compileSdk raised to at least 37 (needed by flutter_local_notifications 23 and androidx.core 1.19). targetSdk and minSdk unchanged. No app changes.
+
 ## 0.5.0 – Reminders, customer classification, registration data, Excel export (2026-12-15)
 
 Brings reminders (Phase 5) and Excel export / share (part of Phase 6) forward, as Ahmed approved.
