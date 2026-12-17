@@ -14,7 +14,7 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('salesup_mig'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('1 → 2 keeps every customer and follow-up and adds the new parts',
+  test('1 → 3 keeps every customer and follow-up and adds the new parts',
       () async {
     final file = File('${dir.path}/v1.db');
     final raw = sqlite.sqlite3.open(file.path);
@@ -49,7 +49,10 @@ VALUES ('i1', '$ts', '$ts', 'd', 1, 'c1', '2026-12-01', 'st-open');
     final lookups = LookupsDao(db);
     expect((await lookups.getByType(LookupTypes.customerClass)).length, 3);
     expect((await lookups.getByType(LookupTypes.customerType)).length, 4);
-    expect((await lookups.getByType(LookupTypes.customerStatus)).length, 4);
+    expect(
+        (await lookups.getByType(LookupTypes.customerStatus))
+            .map((x) => x.labelEn),
+        ['Prospect', 'Closing deal', 'Regular customer', 'Inactive', 'Lost']);
 
     // The reminders table works.
     await db.into(db.reminders).insert(RemindersCompanion.insert(
@@ -57,7 +60,7 @@ VALUES ('i1', '$ts', '$ts', 'd', 1, 'c1', '2026-12-01', 'st-open');
     expect(await db.select(db.reminders).get(), hasLength(1));
 
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 2);
+    expect(version.data.values.first, 3);
     await db.close();
   });
 }

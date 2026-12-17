@@ -3,6 +3,8 @@
 You are continuing SalesUp, my offline Flutter Android app for customer follow-up (repo: github.com/salesup2027-eng/SalesUp, branch main). Read, in this order: docs/BUILD_PROMPT.md (role, fixed tech decisions, working rules, phases), docs/01_workbook_analysis.md, docs/02_data_model.md, docs/03_feature_spec.md, docs/BRANDING.md, CHANGELOG.md.
 
 Status:
+- 0.6.0 (SalesUp_v13.zip, built on v12): product catalog (products table, Settings › Products, "+" › Products, Excel export), customer products (Interested in / Owns with qty, serial no., purchase date) and the customer status list Prospect / Closing deal / Regular customer / Inactive / Lost (schema 3). Later for products: barcode scan (needs a new package, ask first), photos, Excel import of a price list, warranty end and service intervals from owned units, products on quotes. Pending Ahmed's phone test.
+- 0.5.1 (v12): compileSdk 37 build fix.
 - 0.5.0 (SalesUp_v11.zip, built on v10): reminders (meetings, payments, follow-up calls) with offline notifications, customer classification (class / type / status / product interest, lists editable in Settings), customer registration data (schema 2 migration), and Excel export + share of the customers and reminders lists. Phase 5 reminders and the Excel-export part of Phase 6 are therefore done early; Phase 6 still owns Excel import, PDF reports and backup/restore. Pending Ahmed's phone test and approval.
 - 0.4.1 (v10): Call and WhatsApp buttons (url_launcher).
 - Phase 2 (follow-up log, dictation, voice notes) is DONE in 0.4.0 (SalesUp_v9.zip), pending Ahmed's phone test and "APPROVED – next phase". Packages added: speech_to_text, record, audioplayers (approved by Ahmed for voice-note playback), path.

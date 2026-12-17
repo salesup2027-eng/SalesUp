@@ -45,3 +45,55 @@ Future<void> migrateToV2(AppDatabase db, Migrator m) async {
       'UPDATE customers SET product_ids = category_id '
       'WHERE category_id IS NOT NULL AND product_ids IS NULL');
 }
+
+/// Schema 2 → 3 (0.6.0): product catalog and customer products, and the
+/// customer status list becomes Prospect / Closing deal / Regular customer /
+/// Inactive / Lost. Only adds; existing customers keep their status:
+/// Lead → Prospect and Active → Regular customer (same rows, new labels).
+Future<void> migrateToV3(AppDatabase db, Migrator m) async {
+  await m.createTable(db.products);
+  await m.createIndex(db.idxProductsName);
+  await m.createIndex(db.idxProductsCategory);
+  await m.createTable(db.customerProducts);
+  await m.createIndex(db.idxCustomerProductsCustomer);
+  await m.createIndex(db.idxCustomerProductsProduct);
+  await applyCustomerStatusV3(db);
+}
+
+/// Renames Lead / Active (only if the user has not renamed them already)
+/// and inserts "Closing deal" right after Prospect. Safe to run twice.
+Future<void> applyCustomerStatusV3(AppDatabase db) async {
+  const type = 'customer_status';
+  await db.customStatement(
+      "UPDATE lookups SET label_en = 'Prospect' "
+      "WHERE type = '$type' AND code = 'LEAD' AND label_en = 'Lead'");
+  await db.customStatement(
+      "UPDATE lookups SET label_en = 'Regular customer', label_ar = 'عميل دائم' "
+      "WHERE type = '$type' AND code = 'ACTIVE' AND label_en = 'Active'");
+
+  final exists = await db
+      .customSelect(
+          "SELECT COUNT(*) AS n FROM lookups WHERE type = '$type' "
+          "AND code = 'CLOSING'")
+      .map((r) => r.read<int>('n'))
+      .getSingle();
+  if (exists > 0) return;
+
+  final leadSort = await db
+      .customSelect(
+          "SELECT sort FROM lookups WHERE type = '$type' AND code = 'LEAD'")
+      .map((r) => r.read<int>('sort'))
+      .getSingleOrNull();
+  final at = (leadSort ?? 0) + 1;
+  await db.customStatement(
+      "UPDATE lookups SET sort = sort + 1 WHERE type = '$type' AND sort >= ?",
+      [at]);
+  await db.into(db.lookups).insert(LookupsCompanion.insert(
+        type: type,
+        code: 'CLOSING',
+        labelEn: 'Closing deal',
+        labelAr: 'إغلاق الصفقة',
+        sort: Value(at),
+        isSystem: const Value(true),
+      ));
+}

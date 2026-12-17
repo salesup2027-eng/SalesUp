@@ -4,6 +4,7 @@ import 'package:excel/excel.dart' as xl;
 
 import '../../core/clock.dart';
 import '../../data/daos/customers_dao.dart';
+import '../../data/daos/products_dao.dart';
 import '../../data/daos/reminders_dao.dart';
 import '../../data/db/database.dart';
 
@@ -58,6 +59,25 @@ const List<(String, String)> reminderHeaders = [
   ('Status', 'الحالة'),
   ('Notes', 'ملاحظات'),
 ];
+
+const List<(String, String)> productHeaders = [
+  ('Product Code', 'رمز المنتج'),
+  ('Product Name', 'اسم المنتج'),
+  ('Name (other language)', 'الاسم باللغة الأخرى'),
+  ('Category', 'الفئة'),
+  ('Brand', 'الماركة'),
+  ('Model', 'الموديل'),
+  ('Price (SDG)', 'السعر (جنيه سوداني)'),
+  ('Price (USD)', 'السعر (دولار)'),
+  ('Stock on Hand', 'الكمية في المخزون'),
+  ('Offered for Sale', 'متاح للبيع'),
+  ('Interested Customers', 'العملاء المهتمون'),
+  ('Units Owned by Customers', 'الوحدات لدى العملاء'),
+  ('Notes', 'ملاحظات'),
+];
+
+const (String, String) _yes = ('Yes', 'نعم');
+const (String, String) _no = ('No', 'لا');
 
 const Map<String, (String, String)> _kindNames = {
   'MEETING': ('Meeting', 'اجتماع'),
@@ -212,3 +232,28 @@ Uint8List buildRemindersXlsx(List<ReminderListItem> items,
 /// `SalesUp_Customers_2026-12-15.xlsx`
 String exportFileName(String what, String todayIsoValue) =>
     'SalesUp_${what}_$todayIsoValue.xlsx';
+
+/// The product list as an .xlsx file.
+Uint8List buildProductsXlsx(List<ProductListItem> items,
+    {required bool arabic}) {
+  final rows = [
+    for (final item in items)
+      <xl.CellValue?>[
+        _text(item.product.code),
+        _text(item.product.name),
+        _text(item.product.nameAlt),
+        _text(arabic ? item.categoryAr : item.categoryEn),
+        _text(item.product.brand),
+        _text(item.product.model),
+        _number(item.product.priceSdg),
+        _number(item.product.priceUsd),
+        _number(item.product.stockQty),
+        xl.TextCellValue(_pick(item.product.active ? _yes : _no, arabic)),
+        xl.IntCellValue(item.interestedCount),
+        _number(item.ownedCount),
+        _text(item.product.notes),
+      ],
+  ];
+  final book = _book(arabic ? 'المنتجات' : 'Products', productHeaders, arabic, rows);
+  return Uint8List.fromList(book.encode()!);
+}

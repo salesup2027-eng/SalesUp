@@ -7,6 +7,8 @@ import '../features/followups/ui/followups_screen.dart';
 import '../features/followups/ui/interaction_form_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/home/ui/home_shell.dart';
+import '../features/products/ui/product_form_screen.dart';
+import '../features/products/ui/products_screen.dart';
 import '../features/reminders/ui/reminder_form_screen.dart';
 import '../features/reminders/ui/reminders_screen.dart';
 import '../features/reports/ui/reports_screen.dart';
@@ -54,6 +56,10 @@ abstract final class Routes {
 
   static String reminder(String id) => '/reminder/$id';
   static String lookupList(String type) => '/settings/lists/$type';
+
+  static const products = '/products';
+  static const newProduct = '/product/new';
+  static String product(String id) => '/product/$id';
 }
 
 /// Shell branch indexes (bottom bar order).
@@ -131,6 +137,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/settings/lists/:type',
         builder: (context, state) =>
             LookupListScreen(type: state.pathParameters['type']!),
+      ),
+      GoRoute(
+        path: Routes.products,
+        builder: (context, state) => const ProductsScreen(),
+      ),
+      GoRoute(
+        path: Routes.newProduct,
+        builder: (context, state) => const ProductFormScreen(),
+      ),
+      GoRoute(
+        path: '/product/:id',
+        builder: (context, state) =>
+            ProductFormScreen(productId: state.pathParameters['id']),
       ),
       GoRoute(
         path: Routes.reminders,

@@ -91,7 +91,9 @@ void main() {
     expect(find.text('Basic details'), findsOneWidget);
     expect(find.text('Registration date'), findsOneWidget);
     expect(find.widgetWithText(ChoiceChip, 'Class A'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Lead'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Prospect'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Closing deal'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Regular customer'), findsOneWidget);
     expect(find.widgetWithText(FilterChip, 'Gensets'), findsOneWidget);
     expect(find.text('Credit limit'), findsOneWidget);
 

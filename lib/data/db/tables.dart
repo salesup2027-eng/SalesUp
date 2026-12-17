@@ -86,7 +86,8 @@ class Customers extends Table with SyncColumns {
   /// Individual / Company / Government / Dealer (lookup customer_type).
   TextColumn get typeId => text().nullable().references(Lookups, #id)();
 
-  /// Lead / Active / Inactive / Lost (lookup customer_status).
+  /// Prospect / Closing deal / Regular customer / Inactive / Lost
+  /// (lookup customer_status; codes LEAD / CLOSING / ACTIVE / …).
   TextColumn get statusId => text().nullable().references(Lookups, #id)();
 
   /// Product interest: comma-separated `category` lookup ids. The first one
@@ -95,6 +96,63 @@ class Customers extends Table with SyncColumns {
   RealColumn get creditLimit => real().nullable()();
   TextColumn get creditCurrency => text().nullable()();
   TextColumn get paymentTerms => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Product catalog (0.6.0, schema 3): gensets, solar, tractors, spare
+/// parts … Prices are list prices; stock is optional.
+@DataClassName('Product')
+@TableIndex(name: 'idx_products_name', columns: {#name})
+@TableIndex(name: 'idx_products_category', columns: {#categoryId})
+class Products extends Table with SyncColumns {
+  /// Readable code, P-0001 …
+  TextColumn get code => text().unique()();
+  TextColumn get name => text()();
+
+  /// Name in the other language (Arabic ⇄ English).
+  TextColumn get nameAlt => text().nullable()();
+
+  /// Product category (lookup type `category`: Gensets, Solar …).
+  TextColumn get categoryId => text().nullable().references(Lookups, #id)();
+  TextColumn get brand => text().nullable()();
+  TextColumn get model => text().nullable()();
+  RealColumn get priceSdg => real().nullable()();
+  RealColumn get priceUsd => real().nullable()();
+
+  /// Units on hand; null = not tracked.
+  RealColumn get stockQty => real().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  /// Hidden products stay on customers but are not offered for new links.
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// A product linked to a customer (0.6.0, schema 3): what the customer is
+/// interested in, or a unit the customer owns (installed base, with serial
+/// number and purchase date for warranty / service later).
+@DataClassName('CustomerProduct')
+@TableIndex(name: 'idx_customer_products_customer', columns: {#customerId})
+@TableIndex(name: 'idx_customer_products_product', columns: {#productId})
+class CustomerProducts extends Table with SyncColumns {
+  @override
+  String get tableName => 'customer_products';
+
+  TextColumn get customerId => text().references(Customers, #id)();
+  TextColumn get productId => text().references(Products, #id)();
+
+  /// `interest` or `owned`.
+  TextColumn get relation => text()();
+  RealColumn get qty => real().withDefault(const Constant(1))();
+  TextColumn get serialNo => text().nullable()();
+
+  /// `YYYY-MM-DD`
+  TextColumn get purchaseDate => text().nullable()();
+  TextColumn get notes => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

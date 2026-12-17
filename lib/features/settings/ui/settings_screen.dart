@@ -145,6 +145,14 @@ class SettingsScreen extends ConsumerWidget {
                 },
               ),
               const _NotificationsTile(),
+              _Header(l.products),
+              ListTile(
+                leading: const Icon(Icons.inventory_2_outlined),
+                title: Text(l.products),
+                subtitle: Text(l.productsSub),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Routes.products),
+              ),
               _Header(l.customerLists),
               for (final type in editableLookupTypes)
                 ListTile(

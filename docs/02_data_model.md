@@ -156,3 +156,12 @@ Migration 1 → 2 only adds; no existing row is changed except that `customers.p
 **lookups** new types: `customer_class` (A, B, C), `customer_type` (INDIVIDUAL, COMPANY, GOVERNMENT, DEALER), `customer_status` (LEAD, ACTIVE, INACTIVE, LOST). Items added in Settings get the code `CUSTOM_xxxxxxxx`; items are hidden, never deleted.
 
 **reminders** (new table, sync columns as every table): `seq` (unique int; notification id = seq × 10 + slot), `customer_id`, `kind` (MEETING / PAYMENT / CALL), `title`, `due_date` (YYYY-MM-DD), `due_time` (HH:mm, Africa/Khartoum wall clock), `location`, `amount`, `currency`, `notes`, `repeat` (none / weekly / monthly), `alerts` (minutes before, e.g. `1440,60`), `status` (open / done), `done_at`, `snoozed_until`, `parent_id` (previous occurrence), `interaction_id`, `ledger_entry_id` (reserved for Phase 3). Indexes: (status, due_date), (customer_id).
+
+## Schema 3 (0.6.0)
+
+**products** (syncable columns +) `code` (P-0001, unique, never reused), `name`, `name_alt`, `category_id` → lookups (`category`), `brand`, `model`, `price_sdg`, `price_usd`, `stock_qty` (null = not tracked), `notes`, `active` (offered for sale). Indexes on name and category.
+
+**customer_products** (syncable columns +) `customer_id` → customers, `product_id` → products, `relation` (`interest` | `owned`), `qty` (default 1), `serial_no`, `purchase_date` (YYYY-MM-DD), `notes`. Soft delete like every table. Owned rows are the installed base for later warranty / service-interval reminders and quotes.
+
+**customer_status** list becomes LEAD "Prospect", CLOSING "Closing deal" (new), ACTIVE "Regular customer", INACTIVE, LOST. The 2 → 3 migration renames LEAD and ACTIVE only if their English label is still the 0.5.0 default, and inserts CLOSING right after LEAD (shifting the others' sort). customers.product_ids (category-level interest) is unchanged.
+

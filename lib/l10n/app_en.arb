@@ -498,5 +498,86 @@
         "type": "String"
       }
     }
-  }
+  },
+  "products": "Products",
+  "productsSub": "Prices, categories, stock",
+  "newProduct": "New product",
+  "editProduct": "Edit product",
+  "productCode": "Product code",
+  "productName": "Product name",
+  "brand": "Brand",
+  "model": "Model",
+  "priceSdg": "Price (SDG)",
+  "priceUsd": "Price (USD)",
+  "stockOnHand": "Stock on hand",
+  "stockHelper": "Leave empty if you do not track stock",
+  "productOffered": "Offered for sale",
+  "productOfferedHelp": "Turn off to stop offering it for new customers. Old records keep it.",
+  "searchProductsHint": "Search name, code, brand, model",
+  "noProducts": "No products yet. Add your first product.",
+  "productSaved": "Product saved",
+  "productDeleted": "Product deleted",
+  "deleteProductTitle": "Delete product?",
+  "deleteProductBody": "{name} will be removed from the product list. Customers linked to it keep it.",
+  "@deleteProductBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "interestedIn": "Interested in",
+  "owns": "Owns",
+  "addProduct": "Add product",
+  "productsSaveFirst": "Save the customer first, then add products.",
+  "noCustomerProducts": "No products linked yet.",
+  "chooseProduct": "Choose a product",
+  "quantity": "Quantity",
+  "serialNo": "Serial number",
+  "purchaseDate": "Purchase date",
+  "removeProduct": "Remove",
+  "productRemoved": "Product removed",
+  "interestedCount": "{count, plural, =0{No one interested} =1{1 interested} other{{count} interested}}",
+  "@interestedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ownedUnits": "{count} owned",
+  "@ownedUnits": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "noProductCustomers": "No customer is linked to this product yet.",
+  "exportProducts": "Export products",
+  "exportProductsSummary": "{count, plural, =0{No products} =1{1 product} other{{count} products}}",
+  "@exportProductsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serialShort": "S/N {serial}",
+  "@serialShort": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "stockShort": "Stock {qty}",
+  "@stockShort": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidQuantity": "Enter a number greater than 0"
 }

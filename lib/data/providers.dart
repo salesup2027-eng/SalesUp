@@ -5,6 +5,7 @@ import '../core/reminders.dart';
 import 'daos/customers_dao.dart';
 import 'daos/interactions_dao.dart';
 import 'daos/lookups_dao.dart';
+import 'daos/products_dao.dart';
 import 'daos/reminders_dao.dart';
 import 'daos/settings_dao.dart';
 import 'db/database.dart';
@@ -24,6 +25,9 @@ final lookupsDaoProvider =
     Provider<LookupsDao>((ref) => LookupsDao(ref.watch(databaseProvider)));
 final customersDaoProvider =
     Provider<CustomersDao>((ref) => CustomersDao(ref.watch(databaseProvider)));
+
+final productsDaoProvider =
+    Provider<ProductsDao>((ref) => ProductsDao(ref.watch(databaseProvider)));
 
 final interactionsDaoProvider = Provider<InteractionsDao>(
     (ref) => InteractionsDao(ref.watch(databaseProvider)));

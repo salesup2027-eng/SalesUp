@@ -16,6 +16,7 @@ import '../../../data/daos/lookups_dao.dart';
 import '../../../data/db/database.dart';
 import '../../../data/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
+import '../../products/ui/customer_products_section.dart';
 import 'customers_list_screen.dart' show deletedResultPrefix;
 
 /// Add / edit customer: Excel Customers A–I, M plus the registration data
@@ -512,6 +513,10 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                           }),
                         ),
                     ],
+                  ),
+                  section(l.products),
+                  CustomerProductsSection(
+                    customerId: _existing == null ? null : widget.customerId,
                   ),
                   section(l.sectionBusiness),
                   DropdownButtonFormField<String?>(

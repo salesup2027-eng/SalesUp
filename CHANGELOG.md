@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 – Product catalog, new customer status list (2026-12-17)
+
+- Product catalog (Settings › Products, and "Products" in the "+" sheet): code P-0001 …, name, name in the other language, category (the Product interest list: Gensets, Solar, Tractors, Spare parts …), brand, model, price in SDG and USD, stock on hand (optional), notes, "Offered for sale" switch. Search by name, code, brand or model; category chips; counts of interested customers and units owned. Delete with Undo; codes are never reused.
+- Customer screen: new Products section with two lists, "Interested in" and "Owns". Owned units keep quantity, serial number and purchase date (base for warranty and service reminders later). Add from a searchable picker (or create a new product from it); tap a row to edit or remove (with Undo). Saved at once.
+- Product screen lists its customers (interested and owners); tap opens the customer.
+- Customer status list is now Prospect, Closing deal, Regular customer, Inactive, Lost. Existing customers keep their status: Lead shows as Prospect and Active as Regular customer. A status the user already renamed keeps its name.
+- Excel export and share of the product list (English or Arabic headers).
+- Database schema 3: adds the products and customer_products tables; nothing is removed or changed except the two status labels. Tested on a real 0.5 database file.
+- No new packages.
+
 ## 0.5.1 – Build fix (2026-12-16)
 
 - Android: compileSdk raised to at least 37 (needed by flutter_local_notifications 23 and androidx.core 1.19). targetSdk and minSdk unchanged. No app changes.

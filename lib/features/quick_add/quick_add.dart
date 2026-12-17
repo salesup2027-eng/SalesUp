@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../followups/ui/interaction_form_screen.dart' show followUpSavedResult;
+import '../products/ui/product_form_screen.dart' show productSavedResult;
 import '../reminders/ui/reminder_form_screen.dart' show reminderSavedResult;
 
 /// One entry of the quick-add ("+") sheet. Later phases append entries
@@ -56,6 +57,11 @@ final List<QuickAction> quickActions = [
     label: (l) => l.paymentReminder,
     route: Routes.newReminder(kindCode: 'PAYMENT'),
   ),
+  QuickAction(
+    icon: Icons.inventory_2_outlined,
+    label: (l) => l.products,
+    route: Routes.products,
+  ),
 ];
 
 /// With a single action the "+" opens it directly instead of a one-tile
@@ -73,6 +79,8 @@ Future<void> runQuickAction(BuildContext context, QuickAction action) async {
     messenger.showSnackBar(SnackBar(content: Text(l.followUpSaved)));
   } else if (result == reminderSavedResult) {
     messenger.showSnackBar(SnackBar(content: Text(l.reminderSaved)));
+  } else if (result != null && result.startsWith(productSavedResult)) {
+    messenger.showSnackBar(SnackBar(content: Text(l.productSaved)));
   }
 }
 

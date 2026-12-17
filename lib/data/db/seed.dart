@@ -38,12 +38,32 @@ const List<(String, String, String, String, bool)> lookupSeed = [
   ('source', 'SOCIAL_MEDIA', 'Social Media', 'وسائل التواصل', false),
   ('source', 'EXHIBITION', 'Exhibition', 'معرض', false),
   ('source', 'EXISTING_CLIENT', 'Existing Client', 'عميل حالي', false),
-  ...lookupSeedV2,
+  ...classAndTypeSeed,
+  ...customerStatusSeed,
 ];
 
-/// Lists added in schema 2 (0.5.0): customer class, type and status.
-/// Also inserted by the 1 → 2 migration.
+/// Lists added in schema 2 (0.5.0) as they were then: customer class, type
+/// and status. Inserted by the 1 → 2 migration; the 2 → 3 migration then
+/// turns the status list into [customerStatusSeed].
 const List<(String, String, String, String, bool)> lookupSeedV2 = [
+  ...classAndTypeSeed,
+  ('customer_status', 'LEAD', 'Lead', 'عميل محتمل', true),
+  ('customer_status', 'ACTIVE', 'Active', 'نشط', true),
+  ('customer_status', 'INACTIVE', 'Inactive', 'غير نشط', false),
+  ('customer_status', 'LOST', 'Lost', 'مفقود', false),
+];
+
+/// Customer status since 0.6.0 (schema 3). Codes LEAD and ACTIVE are kept
+/// from 0.5.0 so old customers keep their status.
+const List<(String, String, String, String, bool)> customerStatusSeed = [
+  ('customer_status', 'LEAD', 'Prospect', 'عميل محتمل', true),
+  ('customer_status', 'CLOSING', 'Closing deal', 'إغلاق الصفقة', true),
+  ('customer_status', 'ACTIVE', 'Regular customer', 'عميل دائم', true),
+  ('customer_status', 'INACTIVE', 'Inactive', 'غير نشط', false),
+  ('customer_status', 'LOST', 'Lost', 'مفقود', false),
+];
+
+const List<(String, String, String, String, bool)> classAndTypeSeed = [
   ('customer_class', 'A', 'Class A', 'فئة A', false),
   ('customer_class', 'B', 'Class B', 'فئة B', false),
   ('customer_class', 'C', 'Class C', 'فئة C', false),
@@ -51,10 +71,6 @@ const List<(String, String, String, String, bool)> lookupSeedV2 = [
   ('customer_type', 'COMPANY', 'Company', 'شركة', false),
   ('customer_type', 'GOVERNMENT', 'Government', 'جهة حكومية', false),
   ('customer_type', 'DEALER', 'Dealer / Reseller', 'وكيل / موزع', false),
-  ('customer_status', 'LEAD', 'Lead', 'عميل محتمل', true),
-  ('customer_status', 'ACTIVE', 'Active', 'نشط', true),
-  ('customer_status', 'INACTIVE', 'Inactive', 'غير نشط', false),
-  ('customer_status', 'LOST', 'Lost', 'مفقود', false),
 ];
 
 /// Lookup rows for [rows], numbered 1, 2, 3 … within each type.
