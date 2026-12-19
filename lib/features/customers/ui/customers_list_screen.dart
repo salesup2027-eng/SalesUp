@@ -5,11 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router.dart';
 import '../../../core/theme.dart';
 import '../../../core/widgets.dart';
+import '../../../data/daos/customers_dao.dart';
 import '../../../data/daos/lookups_dao.dart';
+import '../../ledger/providers/ledger_providers.dart';
 import '../../../data/db/database.dart';
 import '../../../data/providers.dart';
-import '../../export/excel_export.dart';
-import '../../export/export_sheet.dart';
+import '../../export/workbook_export_sheet.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../providers/customers_providers.dart';
 import 'customer_filter_sheet.dart';
@@ -69,26 +70,13 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
     );
   }
 
-  /// Exports the list exactly as filtered and sorted now.
-  Future<void> _export() async {
-    final l = AppLocalizations.of(context);
+  /// Full Excel workbook, with the status / class chips as presets.
+  Future<void> _export() {
     final filter = ref.read(customerFilterProvider);
-    final today = ref.read(todayProvider);
-    final items =
-        await ref.read(customerRepositoryProvider).list(filter, today: today);
-    final lookups = <String, Lookup>{
-      for (final x in await ref.read(lookupsDaoProvider).getAll()) x.id: x,
-    };
-    if (!mounted) return;
-    await showExportSheet(
+    return showWorkbookExportSheet(
       context,
-      title: l.exportCustomers,
-      summary: filter.isActive
-          ? l.exportCustomersFiltered(items.length)
-          : l.exportCustomersSummary(items.length),
-      fileName: exportFileName('Customers', today),
-      build: (arabic) async =>
-          buildCustomersXlsx(items, lookups: lookups, arabic: arabic),
+      statusIds: filter.statusIds,
+      classIds: filter.classIds,
     );
   }
 
@@ -221,6 +209,12 @@ class _ClassificationChips extends ConsumerWidget {
         filter.statusIds.length == 1 ? filter.statusIds.first : null;
     final selectedClass =
         filter.classIds.length == 1 ? filter.classIds.first : null;
+    final balances =
+        ref.watch(balancesByCustomerProvider).value ?? const {};
+    final owingCount =
+        balances.values.where((b) => b.any((x) => x.balance > 0)).length;
+    final overdueCount =
+        balances.values.where((b) => b.any((x) => x.overdue > 0)).length;
 
     return SizedBox(
       height: 52,
@@ -235,8 +229,25 @@ class _ClassificationChips extends ConsumerWidget {
             onSelected: (_) {
               notifier.setStatus(null);
               notifier.setClass(null);
+              notifier.setBalance(BalanceFilter.any);
             },
           ),
+          for (final (b, text, n) in [
+            (BalanceFilter.owing, l.chipOwesMoney, owingCount),
+            (BalanceFilter.overdue, l.chipOverduePayment, overdueCount),
+          ])
+            if (n > 0 || filter.balance == b)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: Space.sm),
+                child: ChoiceChip(
+                  avatar: const Icon(Icons.account_balance_wallet_outlined,
+                      size: 18),
+                  label: Text('$text · $n'),
+                  selected: filter.balance == b,
+                  onSelected: (on) =>
+                      notifier.setBalance(on ? b : BalanceFilter.any),
+                ),
+              ),
           for (final s in statuses)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: Space.sm),

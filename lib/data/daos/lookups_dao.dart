@@ -13,6 +13,7 @@ abstract final class LookupTypes {
   static const customerClass = 'customer_class';
   static const customerType = 'customer_type';
   static const customerStatus = 'customer_status';
+  static const paymentMethod = 'payment_method';
 }
 
 class LookupsDao {

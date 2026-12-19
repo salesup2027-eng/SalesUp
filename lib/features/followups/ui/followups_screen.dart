@@ -16,6 +16,7 @@ import 'interaction_filter_sheet.dart';
 import 'interaction_form_screen.dart';
 import 'interaction_tile.dart';
 import 'lookup_label.dart';
+import '../../export/workbook_export_sheet.dart';
 
 /// Follow-up log (Excel Follow-Up Log; docs/03 screen 7): queues Overdue /
 /// Today / This week / All, filters, quick status change.
@@ -125,6 +126,12 @@ class FollowUpsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l.navFollowUps),
         actions: [
+          IconButton(
+            tooltip: l.exportToExcel,
+            onPressed: () => showWorkbookExportSheet(context,
+                period: ExportPeriod.month),
+            icon: const Icon(Icons.ios_share),
+          ),
           IconButton(
             tooltip: l.filters,
             onPressed: () async {

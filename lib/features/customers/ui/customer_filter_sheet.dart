@@ -55,6 +55,7 @@ class CustomerFilterSheet extends ConsumerWidget {
       (CustomerSort.nextFollowUp, l.sortNextFollowUp),
       (CustomerSort.overdueFirst, l.sortOverdueFirst),
       (CustomerSort.lastContact, l.sortLastContact),
+      (CustomerSort.balanceHighest, l.sortBalanceHighest),
     ];
 
     return ConstrainedBox(

@@ -59,8 +59,10 @@ VALUES ('i1', '$ts', '$ts', 'd', 1, 'c1', '2026-12-01', 'st-open');
         seq: 1, kind: 'PAYMENT', dueDate: '2026-12-20', dueTime: '09:00'));
     expect(await db.select(db.reminders).get(), hasLength(1));
 
+    // Opening with the current app migrates all the way to the newest
+    // schema (4 since 0.8.0).
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 3);
+    expect(version.data.values.first, 4);
     await db.close();
   });
 }

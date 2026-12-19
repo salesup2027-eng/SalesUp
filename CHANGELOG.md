@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.0 – Backup, app lock, customer accounts (2026-12-19)
+
+- Backup and restore (Settings › Backup): one password-protected .salesup file with the whole database and all voice notes. Share it (WhatsApp, Drive, email) or save it to a folder. Restore checks the password, shows what is inside (date, customers, entries) and keeps a safety copy of the current data before replacing it. A backup from phone A restores on phone B. Weekly backup reminder (day and time can be changed) and an amber banner on Home when the last backup is older than 7 days.
+- App lock (Settings › App lock): 4–6 digit PIN, optional fingerprint, lock after 0 / 1 / 5 / 15 minutes in the background. 5 wrong PINs wait 30 seconds.
+- Customer account (ledger): invoices, opening balances, payments and credit notes per customer, in SDG, USD or any currency, never converted. Payment method (Cash, Bankak, Fawry, Bank transfer, Cheque with number and due date, Other; list editable). Balance per currency, overdue amount and aging (not due, 1–30, 31–60, 61–90, 90+ days). Account card on the customer screen; full account screen; delete with Undo.
+- Home: receivables card (total owed and overdue per currency, top debtors). Customers: "Owes money" and "Overdue payment" chips and a "Highest balance" sort.
+- Payment reminders: "Record payment" opens a pre-filled payment and marks the reminder done, linked to the entry. "+" › Record payment.
+- Exchange rate (Settings › Exchange rate): SDG per USD with history; used only for "≈ SDG" totals.
+- Excel workbook: new Ledger and Balances sheets (11 sheets).
+- Database schema 4 (adds ledger_entries and exchange_rates, payment method list). Migration tested from the 0.7 schema.
+- New approved packages: local_auth, file_picker. tool/ensure_android.sh switches MainActivity to FlutterFragmentActivity and the launch themes to AppCompat (needed by fingerprint). Same signing key.
+
+## 0.7.0 – Export all data to one Excel workbook (2026-12-17)
+
+- One tap exports everything as a single .xlsx laid out like "Customer Follow-Up System.xlsx": Customers, Follow-Up Log, Reminders, Products, Customer Products (interested / owns, serial, purchase date), Daily, Weekly and Monthly Summary (the workbook's report logic: contacts, customers contacted, new customers, open follow-ups due, quotations, orders, complaints, closed, quote-to-order rate), Lists.
+- Options: period (today, this week, this month, custom dates, all time) for follow-ups, reminders and summaries; one customer or all; customer status and class; English or Arabic headers.
+- Format: green bold header, frozen header row, auto-filter, column widths, real Excel dates (dd/mm/yyyy) and numbers, phones as text, SDG / USD / other currency in separate columns, no formulas. Arabic sheets open right-to-left (also fixed for the single Customers / Reminders / Products files, which were not RTL before). File name SalesUp_Export_YYYY-MM-DD_HHmm.xlsx.
+- Where: Settings › Export to Excel, the share icon on Customers (status / class chips become presets) and Follow-ups (this month), and "Export this customer to Excel" at the bottom of a customer.
+- Built in a background isolate with a progress message (5,000 customers + 10,000 follow-ups: about 2.5 s on a PC), shared through the Android share sheet; a clear message if the phone storage is full. Works offline; nothing leaves the phone until shared.
+- No new packages: frozen header, auto-filter and right-to-left are added by a small built-in xlsx post-processor (lib/features/export/xlsx_polish.dart), because the excel package cannot write them.
+- Keeps the fixed signing key from 0.6.1.
+
 ## 0.6.1 – One fixed signing key (2026-12-17)
 
 - Every APK is now signed with the same key, kept in the project (tool/signing/salesup.keystore) and set by tool/ensure_android.sh. Before, the key lived only in the GitHub Actions cache; it was lost between build 10 and build 11, so Android said "App not installed" when updating. This is the last time an uninstall is needed; from now on every new APK installs over the old one and keeps the data.

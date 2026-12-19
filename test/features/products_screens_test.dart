@@ -216,9 +216,12 @@ void main() {
         textScale: 1.3,
         readyWhen: find.byType(SaveBar));
     expect(tester.takeException(), isNull);
+    // 0.8.0 puts the Account card at the top, so the section sits lower:
+    // scroll until the owned unit itself is on screen.
     await tester.scrollUntilVisible(
-        find.byType(CustomerProductsSection), 300,
+        find.textContaining('PK-2026-000123'), 300,
         scrollable: find.byType(Scrollable).first);
+    expect(find.byType(CustomerProductsSection), findsOneWidget);
     expect(find.textContaining('PK-2026-000123'), findsOneWidget);
     expect(find.text('يمتلك'), findsOneWidget);
     expect(find.text('مهتم بـ'), findsOneWidget);

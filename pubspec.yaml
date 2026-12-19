@@ -1,7 +1,7 @@
 name: salesup
 description: SalesUp – offline customer follow-up for sales and after-sales teams.
 publish_to: 'none'
-version: 0.6.1+10
+version: 0.8.0+12
 
 environment:
   sdk: ^3.10.0
@@ -32,6 +32,8 @@ dependencies:
   timezone: ^0.11.2
   excel: ^4.0.6
   share_plus: ^13.3.1
+  local_auth: ^3.0.4
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:

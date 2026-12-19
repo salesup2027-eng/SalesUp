@@ -209,6 +209,65 @@ class Reminders extends Table with SyncColumns {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Customer ledger (0.8.0, schema 4): invoices, payments, credit notes and
+/// opening balances. Amounts are always positive and kept in their own
+/// currency; the kind says whether a row is a debit or a credit.
+@DataClassName('LedgerEntry')
+@TableIndex(name: 'idx_ledger_customer_date', columns: {#customerId, #entryDate})
+@TableIndex(name: 'idx_ledger_date', columns: {#entryDate})
+class LedgerEntries extends Table with SyncColumns {
+  @override
+  String get tableName => 'ledger_entries';
+
+  /// Readable number, L-0001 …
+  TextColumn get code => text().unique()();
+  TextColumn get customerId => text().references(Customers, #id)();
+
+  /// INVOICE / PAYMENT / CREDIT_NOTE / OPENING
+  TextColumn get kind => text()();
+
+  /// `YYYY-MM-DD`
+  TextColumn get entryDate => text()();
+
+  /// `YYYY-MM-DD`; debits only (null = due on [entryDate]).
+  TextColumn get dueDate => text().nullable()();
+
+  /// Invoice no., receipt no. …
+  TextColumn get reference => text().nullable()();
+  RealColumn get amount => real()();
+  TextColumn get currency => text()();
+
+  /// Payments: lookup type `payment_method` (Cash, Bankak, Fawry …).
+  TextColumn get methodId => text().nullable().references(Lookups, #id)();
+  TextColumn get chequeNo => text().nullable()();
+
+  /// `YYYY-MM-DD`
+  TextColumn get chequeDueDate => text().nullable()();
+  TextColumn get productId => text().nullable().references(Products, #id)();
+  TextColumn get interactionId =>
+      text().nullable().references(Interactions, #id)();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// SDG per 1 USD on a date (0.8.0, schema 4). History is kept; the newest
+/// date is the current rate. Used only to show approximate totals.
+@DataClassName('ExchangeRate')
+class ExchangeRates extends Table with SyncColumns {
+  @override
+  String get tableName => 'exchange_rates';
+
+  /// `YYYY-MM-DD`
+  TextColumn get rateDate => text()();
+  RealColumn get sdgPerUsd => real()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Follow-Up Log.
 @DataClassName('Interaction')
 @TableIndex(

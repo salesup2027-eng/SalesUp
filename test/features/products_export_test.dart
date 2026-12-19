@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:salesup/data/daos/products_dao.dart';
 import 'package:salesup/data/db/database.dart';
 import 'package:salesup/features/export/excel_export.dart';
+import 'package:salesup/features/export/xlsx_polish.dart';
 
 void main() {
   const product = Product(
@@ -47,6 +48,10 @@ void main() {
     final book = Excel.decodeBytes(buildProductsXlsx(items, arabic: true));
     final sheet = book['المنتجات'];
     expect(sheet.row(0).first?.value.toString(), 'رمز المنتج');
+    final xml = String.fromCharCodes(readZip(buildProductsXlsx(items, arabic: true))
+        .firstWhere((e) => e.name.startsWith('xl/worksheets/sheet'))
+        .data);
+    expect(xml, contains('rightToLeft="1"'));
     expect(sheet.row(1)[3]?.value.toString(), 'مولدات');
     expect(sheet.row(1)[9]?.value.toString(), 'نعم');
   });

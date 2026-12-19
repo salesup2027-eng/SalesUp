@@ -7,6 +7,7 @@ import '../../data/daos/customers_dao.dart';
 import '../../data/daos/products_dao.dart';
 import '../../data/daos/reminders_dao.dart';
 import '../../data/db/database.dart';
+import 'xlsx_polish.dart';
 
 /// Column headers (English, Arabic). Columns A–M follow the Customers sheet
 /// of "Customer Follow-Up System.xlsx"; the registration columns follow.
@@ -142,6 +143,17 @@ xl.Excel _book(String sheetName, List<(String, String)> headers, bool arabic,
   return book;
 }
 
+/// Builds the one-sheet file, then adds the frozen header, auto-filter and
+/// (Arabic) right-to-left view.
+Uint8List _encode(String name, List<(String, String)> headers, bool arabic,
+    List<List<xl.CellValue?>> rows) {
+  final raw = Uint8List.fromList(_book(name, headers, arabic, rows).encode()!);
+  return polishXlsx(raw, [
+    SheetPolish(
+        name: name, columns: headers.length, rows: rows.length + 1, rtl: arabic),
+  ]);
+}
+
 /// The customers list as an .xlsx file. [lookups] maps lookup ids to rows
 /// (for category, source, class, type, status and product names).
 Uint8List buildCustomersXlsx(
@@ -194,9 +206,8 @@ Uint8List buildCustomersXlsx(
         ];
       }(),
   ];
-  final book =
-      _book(arabic ? 'العملاء' : 'Customers', customerHeaders, arabic, rows);
-  return Uint8List.fromList(book.encode()!);
+  return _encode(
+      arabic ? 'العملاء' : 'Customers', customerHeaders, arabic, rows);
 }
 
 /// The reminders list as an .xlsx file.
@@ -224,9 +235,8 @@ Uint8List buildRemindersXlsx(List<ReminderListItem> items,
         ];
       }(),
   ];
-  final book =
-      _book(arabic ? 'التذكيرات' : 'Reminders', reminderHeaders, arabic, rows);
-  return Uint8List.fromList(book.encode()!);
+  return _encode(
+      arabic ? 'التذكيرات' : 'Reminders', reminderHeaders, arabic, rows);
 }
 
 /// `SalesUp_Customers_2026-12-15.xlsx`
@@ -254,6 +264,5 @@ Uint8List buildProductsXlsx(List<ProductListItem> items,
         _text(item.product.notes),
       ],
   ];
-  final book = _book(arabic ? 'المنتجات' : 'Products', productHeaders, arabic, rows);
-  return Uint8List.fromList(book.encode()!);
+  return _encode(arabic ? 'المنتجات' : 'Products', productHeaders, arabic, rows);
 }

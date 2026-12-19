@@ -81,8 +81,10 @@ VALUES ('r1', '$ts', '$ts', 'd', 1, 'c2', 'PAYMENT', '2026-12-20', '09:00');
     expect((await dao.watchForCustomer('c2').first).single.link.serialNo,
         'PK-123');
 
+    // Opening with the current app migrates all the way to the newest
+    // schema (4 since 0.8.0).
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 3);
+    expect(version.data.values.first, 4);
     await db.close();
   });
 

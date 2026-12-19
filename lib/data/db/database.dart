@@ -18,6 +18,8 @@ part 'database.g.dart';
     Reminders,
     Products,
     CustomerProducts,
+    LedgerEntries,
+    ExchangeRates,
     Attachments,
     Holidays,
     Staff,
@@ -29,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -44,6 +46,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 3) {
             await migrateToV3(this, m);
+          }
+          if (from < 4) {
+            await migrateToV4(this, m);
           }
         },
         beforeOpen: (details) async {

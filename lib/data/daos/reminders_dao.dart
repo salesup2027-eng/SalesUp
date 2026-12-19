@@ -200,6 +200,12 @@ LEFT JOIN customers c ON c.id = r.customer_id''';
   Stream<List<ReminderListItem>> watchList(ReminderFilter f, DateTime now) =>
       list(f, now).watch();
 
+  /// Every reminder (open and done, deleted excluded), for the Excel
+  /// workbook export.
+  Future<List<ReminderListItem>> allForExport() => _query(
+      '$_select\nWHERE r.deleted_at IS NULL\nORDER BY $_dueExpr ASC',
+      const []).get();
+
   /// Open reminders whose alerts may still fire (for scheduling).
   Future<List<ReminderListItem>> openReminders() => _query(
       "$_select\nWHERE r.deleted_at IS NULL AND r.status = 'open'\n"
@@ -381,6 +387,10 @@ LEFT JOIN customers c ON c.id = r.customer_id''';
         status: const Value(ReminderStatus.open),
         doneAt: const Value(null),
       ));
+
+  /// Links a payment reminder to the ledger payment that collected it.
+  Future<void> setLedgerEntry(String id, String? ledgerEntryId) =>
+      _write(id, RemindersCompanion(ledgerEntryId: Value(ledgerEntryId)));
 
   Future<void> softDelete(String id) =>
       _write(id, RemindersCompanion(deletedAt: Value(nowUtcIso())));

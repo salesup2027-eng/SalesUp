@@ -163,11 +163,43 @@ patch_signing() {
   fi
 }
 
+# 0.8.0: app lock (local_auth). The fingerprint / face prompt needs a
+# FragmentActivity, and on Android 8 an AppCompat theme for its dialog, so:
+# MainActivity extends FlutterFragmentActivity, the launch and normal themes
+# use AppCompat parents (same look: no title bar), and appcompat is added.
+# Idempotent.
+patch_local_auth() {
+  local act
+  act="$(find android/app/src/main -name MainActivity.kt | head -1)"
+  [ -n "$act" ] || { echo "MainActivity.kt missing"; exit 1; }
+  sed -i -E 's/\bFlutterActivity\b/FlutterFragmentActivity/g' "$act"
+  grep -q 'FlutterFragmentActivity()' "$act" || { echo "Could not switch to FlutterFragmentActivity"; cat "$act"; exit 1; }
+  local res=android/app/src/main/res
+  for f in "$res/values/styles.xml" "$res/values-night/styles.xml"; do
+    [ -f "$f" ] || continue
+    sed -i -E 's#parent="@android:style/Theme\.Light\.NoTitleBar"#parent="Theme.AppCompat.Light.NoActionBar"#g; s#parent="@android:style/Theme\.Black\.NoTitleBar"#parent="Theme.AppCompat.NoActionBar"#g' "$f"
+    if grep -q 'parent="@android:style/' "$f"; then
+      echo "Unexpected theme parent in $f"; grep -n parent "$f"; exit 1
+    fi
+  done
+  local gradle=android/app/build.gradle.kts
+  if [ -f "$gradle" ]; then
+    grep -q 'androidx.appcompat:appcompat' "$gradle" \
+      || printf '\ndependencies {\n    implementation("androidx.appcompat:appcompat:1.7.1")\n}\n' >> "$gradle"
+  elif [ -f android/app/build.gradle ]; then
+    gradle=android/app/build.gradle
+    grep -q 'androidx.appcompat:appcompat' "$gradle" \
+      || printf "\ndependencies {\n    implementation 'androidx.appcompat:appcompat:1.7.1'\n}\n" >> "$gradle"
+  fi
+  grep -q 'androidx.appcompat:appcompat' "$gradle" || { echo "appcompat missing"; exit 1; }
+}
+
 if [ -f android/app/build.gradle.kts ] || [ -f android/app/build.gradle ]; then
   echo "android/ already present"
   patch_manifest
   patch_notifications
   patch_signing
+  patch_local_auth
   exit 0
 fi
 
@@ -272,4 +304,5 @@ fi
 patch_manifest
 patch_notifications
 patch_signing
+patch_local_auth
 echo "android/ created for com.salesup.app"

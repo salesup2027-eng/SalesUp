@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/app_info.dart';
 import '../../../core/brand_mark.dart';
@@ -12,10 +13,13 @@ import '../../../data/daos/lookups_dao.dart';
 import '../../../data/db/database.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/settings_repository.dart';
+import '../../export/workbook_export_sheet.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../reminders/notifications/reminder_notifications.dart';
 import 'dictation_language_sheet.dart';
 import 'lookup_list_screen.dart';
+import '../../lock/app_lock.dart';
+import '../../ledger/providers/ledger_providers.dart';
 
 /// Settings: profile, language, theme, follow-ups (default handled-by,
 /// dictation languages: decision #8), customer codes (decision #9),
@@ -145,6 +149,34 @@ class SettingsScreen extends ConsumerWidget {
                 },
               ),
               const _NotificationsTile(),
+              _Header(l.account),
+              const _ExchangeRateTile(),
+              ListTile(
+                leading: const Icon(Icons.sort),
+                title: Text(l.ledgerOrder),
+                trailing: DropdownButton<String>(
+                  value: s.ledgerSort == 'oldest' ? 'oldest' : 'newest',
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    DropdownMenuItem(value: 'newest', child: Text(l.newestFirst)),
+                    DropdownMenuItem(value: 'oldest', child: Text(l.oldestFirst)),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) repo.set(SettingKeys.ledgerSort, v);
+                  },
+                ),
+              ),
+              _Header(l.backupAndRestore),
+              ListTile(
+                leading: const Icon(Icons.backup_outlined),
+                title: Text(l.backupAndRestore),
+                subtitle: Text(s.lastBackupAt == null
+                    ? l.noBackupYet
+                    : l.lastBackupOn(DateFormat.yMMMd(l.localeName)
+                        .format(s.lastBackupAt!.toLocal()))),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Routes.backup),
+              ),
               _Header(l.products),
               ListTile(
                 leading: const Icon(Icons.inventory_2_outlined),
@@ -152,6 +184,14 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: Text(l.productsSub),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(Routes.products),
+              ),
+              _Header(l.exportToExcel),
+              ListTile(
+                leading: const Icon(Icons.table_view_outlined),
+                title: Text(l.exportAllData),
+                subtitle: Text(l.exportAllDataSub),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => showWorkbookExportSheet(context),
               ),
               _Header(l.customerLists),
               for (final type in editableLookupTypes)
@@ -205,6 +245,16 @@ class SettingsScreen extends ConsumerWidget {
                     style: Theme.of(context).textTheme.bodySmall),
               ),
               _Header(l.security),
+              ListenableBuilder(
+                listenable: AppLock.instance,
+                builder: (context, _) => ListTile(
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(l.appLock),
+                  subtitle: Text(AppLock.instance.enabled ? l.on : l.off),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.appLock),
+                ),
+              ),
               const _EncryptionTile(),
               _Header(l.about),
               ListTile(
@@ -300,6 +350,25 @@ class _NotificationsTileState extends State<_NotificationsTile> {
           await service.showTest(l);
         }
       },
+    );
+  }
+}
+
+class _ExchangeRateTile extends ConsumerWidget {
+  const _ExchangeRateTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final rate = ref.watch(currentRateProvider).value;
+    return ListTile(
+      leading: const Icon(Icons.currency_exchange),
+      title: Text(l.exchangeRate),
+      subtitle: Text(rate == null
+          ? l.notSet
+          : '\u20661 USD = ${NumberFormat('#,##0.##', 'en').format(rate.sdgPerUsd)} SDG\u2069 · ${rate.rateDate}'),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push(Routes.exchangeRate),
     );
   }
 }

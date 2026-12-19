@@ -294,6 +294,31 @@ ORDER BY p.active DESC, l.sort, LOWER(p.name)
         ]);
   }
 
+  /// Every customer ⇄ product link of customers that are not deleted
+  /// (Excel workbook export), as (link, product, customer code, name).
+  Future<List<(CustomerProduct, Product, String, String)>> allLinks() async {
+    final q = db.select(db.customerProducts).join([
+      innerJoin(db.products, db.products.id.equalsExp(db.customerProducts.productId)),
+      innerJoin(db.customers, db.customers.id.equalsExp(db.customerProducts.customerId)),
+    ])
+      ..where(db.customerProducts.deletedAt.isNull() &
+          db.customers.deletedAt.isNull())
+      ..orderBy([
+        OrderingTerm.asc(db.customers.code),
+        OrderingTerm.desc(db.customerProducts.relation),
+        OrderingTerm.asc(db.products.code),
+      ]);
+    return [
+      for (final r in await q.get())
+        (
+          r.readTable(db.customerProducts),
+          r.readTable(db.products),
+          r.readTable(db.customers).code,
+          r.readTable(db.customers).name,
+        ),
+    ];
+  }
+
   Future<String> addLink({
     required String customerId,
     required String productId,

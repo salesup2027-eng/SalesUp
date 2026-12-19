@@ -165,3 +165,17 @@ Migration 1 → 2 only adds; no existing row is changed except that `customers.p
 
 **customer_status** list becomes LEAD "Prospect", CLOSING "Closing deal" (new), ACTIVE "Regular customer", INACTIVE, LOST. The 2 → 3 migration renames LEAD and ACTIVE only if their English label is still the 0.5.0 default, and inserts CLOSING right after LEAD (shifting the others' sort). customers.product_ids (category-level interest) is unchanged.
 
+
+## Schema 4 (0.8.0)
+
+**ledger_entries** (syncable columns +) `code` (L-0001, unique, never reused), `customer_id` → customers, `kind` (INVOICE / OPENING = debit, customer owes more; PAYMENT / CREDIT_NOTE = credit), `entry_date`, `due_date` (debits; empty = due on entry date), `reference` (invoice or receipt no.), `amount` (> 0, REAL), `currency` (SDG / USD / other; never converted), `method_id` → lookups (`payment_method`), `cheque_no`, `cheque_due_date`, `product_id`, `interaction_id` (stored, no UI yet), `notes`. Indexes: (customer_id, entry_date), (entry_date). Balance per currency = debits − credits; credits pay the oldest due date first; aging buckets by days past due (not due, 1–30, 31–60, 61–90, 90+).
+
+**exchange_rates** (syncable columns +) `rate_date`, `sdg_per_usd`, `notes`. Newest non-deleted row is the current rate. Display only ("≈ SDG"); stored amounts are never converted.
+
+**lookups** new type `payment_method`: CASH, BANKAK (بنكك), FAWRY (فوري), BANK_TRANSFER, CHEQUE (system, shows cheque fields), OTHER.
+
+**reminders.ledger_entry_id** is now filled when a payment reminder is settled through "Record payment".
+
+**settings** new keys: `backup_reminder_enabled`, `backup_reminder_day` (1 = Mon … 7 = Sun, default 4), `backup_reminder_time` (HH:mm, default 18:00), `last_backup_at`, `ledger_sort`.
+
+Backups (`.salesup` file) are a full copy of the encrypted database re-keyed with the backup password, plus two extra tables (`backup_meta`, `backup_files` with the voice notes as blobs). Restore checks the password and schema, keeps a safety copy, then swaps the database. The app-lock PIN lives in secure storage and is not in backups.

@@ -45,6 +45,11 @@ abstract final class SettingKeys {
   static const defaultCurrency = 'default_currency';
   static const exportLanguage = 'export_language';
   static const notificationsAsked = 'notifications_asked';
+
+  // 0.8.0: weekly backup reminder.
+  static const backupReminderEnabled = 'backup_reminder_enabled';
+  static const backupReminderDay = 'backup_reminder_day';
+  static const backupReminderTime = 'backup_reminder_time';
 }
 
 const Map<String, String> settingDefaults = {
@@ -73,6 +78,9 @@ const Map<String, String> settingDefaults = {
   SettingKeys.defaultCurrency: 'SDG',
   SettingKeys.exportLanguage: '', // '' = app language
   SettingKeys.notificationsAsked: 'false',
+  SettingKeys.backupReminderEnabled: 'true',
+  SettingKeys.backupReminderDay: '4', // Thursday (DateTime.thursday)
+  SettingKeys.backupReminderTime: '18:00',
 };
 
 /// Typed view of the settings table (missing keys fall back to defaults).
@@ -124,6 +132,21 @@ class AppSettingsData {
   }
 
   bool get notificationsAsked => _raw[SettingKeys.notificationsAsked] == 'true';
+
+  /// Last successful backup (UTC ISO-8601), or null.
+  DateTime? get lastBackupAt =>
+      DateTime.tryParse(_raw[SettingKeys.lastBackupAt] ?? '');
+
+  bool get backupReminderEnabled =>
+      _raw[SettingKeys.backupReminderEnabled] != 'false';
+
+  /// DateTime.monday (1) … DateTime.sunday (7).
+  int get backupReminderDay {
+    final d = int.tryParse(_raw[SettingKeys.backupReminderDay] ?? '') ?? 4;
+    return d >= 1 && d <= 7 ? d : 4;
+  }
+
+  String get backupReminderTime => _raw[SettingKeys.backupReminderTime]!;
 
   CodeSettings get codes {
     Map<String, String> prefixes = {};

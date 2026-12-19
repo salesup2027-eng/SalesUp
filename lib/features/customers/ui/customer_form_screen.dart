@@ -17,6 +17,8 @@ import '../../../data/db/database.dart';
 import '../../../data/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../products/ui/customer_products_section.dart';
+import '../../export/workbook_export_sheet.dart';
+import '../../ledger/ui/customer_account_card.dart';
 import 'customers_list_screen.dart' show deletedResultPrefix;
 
 /// Add / edit customer: Excel Customers A–I, M plus the registration data
@@ -385,6 +387,10 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                       ),
                     ],
                   ),
+                  if (_existing != null) ...[
+                    const SizedBox(height: Space.lg),
+                    CustomerAccountCard(customerId: _existing!.id),
+                  ],
                   section(l.sectionBasic),
                   text(
                     _name,
@@ -590,6 +596,18 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                     minLines: 2,
                     maxLines: 6,
                   ),
+                  if (_existing != null) ...[
+                    const SizedBox(height: 20),
+                    OutlinedButton.icon(
+                      onPressed: () => showWorkbookExportSheet(
+                        context,
+                        customerId: _existing!.id,
+                        customerName: _existing!.name,
+                      ),
+                      icon: const Icon(Icons.table_view_outlined),
+                      label: Text(l.exportThisCustomer),
+                    ),
+                  ],
                 ],
               ),
             ),

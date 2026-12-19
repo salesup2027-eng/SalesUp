@@ -13,6 +13,7 @@ String lookupListTitle(AppLocalizations l, String type) => switch (type) {
       LookupTypes.customerStatus => l.customerStatus,
       LookupTypes.category => l.productInterest,
       LookupTypes.source => l.leadSource,
+      LookupTypes.paymentMethod => l.paymentMethod,
       _ => type,
     };
 
@@ -23,6 +24,7 @@ const editableLookupTypes = [
   LookupTypes.customerStatus,
   LookupTypes.category,
   LookupTypes.source,
+  LookupTypes.paymentMethod,
 ];
 
 /// Edit one list: add, rename (English + Arabic), hide / show, drag to

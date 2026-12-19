@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/clock.dart';
 import '../../../core/contact_actions.dart';
 import '../../../core/reminders.dart';
+import '../../../core/router.dart';
 import '../../../data/daos/reminders_dao.dart';
 import '../../../data/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -125,7 +127,35 @@ String? whatsAppNumberOf(ReminderListItem item) =>
         ? item.customerWhatsapp
         : item.customerPhone;
 
-enum ReminderMenu { done, snooze, reschedule, call, whatsapp, delete }
+enum ReminderMenu {
+  recordPayment,
+  done,
+  snooze,
+  reschedule,
+  call,
+  whatsapp,
+  delete,
+}
+
+/// An open payment reminder for a customer can be collected into the
+/// customer's ledger.
+bool canRecordPayment(ReminderListItem item) =>
+    !item.isDone &&
+    item.reminder.kind == ReminderKind.payment.code &&
+    item.reminder.customerId != null;
+
+/// Opens the ledger payment form pre-filled from [item]; saving it marks
+/// the reminder Done.
+Future<void> recordReminderPayment(
+    BuildContext context, ReminderListItem item) async {
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final result = await context
+      .push<String>(Routes.newLedgerEntry(reminderId: item.reminder.id));
+  if (result != null) {
+    messenger.showSnackBar(SnackBar(content: Text(l.paymentRecorded)));
+  }
+}
 
 /// The ⋮ menu on a reminder row.
 class ReminderMenuButton extends ConsumerWidget {
@@ -140,6 +170,7 @@ class ReminderMenuButton extends ConsumerWidget {
     return PopupMenuButton<ReminderMenu>(
       tooltip: l.moreActions,
       onSelected: (v) => switch (v) {
+        ReminderMenu.recordPayment => recordReminderPayment(context, item),
         ReminderMenu.done => markReminderDone(context, ref, item),
         ReminderMenu.snooze => snoozeReminder(context, ref, item),
         ReminderMenu.reschedule => rescheduleReminder(context, ref, item),
@@ -148,6 +179,12 @@ class ReminderMenuButton extends ConsumerWidget {
         ReminderMenu.delete => deleteReminder(context, ref, item),
       },
       itemBuilder: (ctx) => [
+        if (canRecordPayment(item))
+          PopupMenuItem(
+              value: ReminderMenu.recordPayment,
+              child: ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: Text(l.recordPayment))),
         if (!item.isDone) ...[
           PopupMenuItem(
               value: ReminderMenu.done,

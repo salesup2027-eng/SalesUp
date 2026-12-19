@@ -579,5 +579,317 @@
       }
     }
   },
-  "invalidQuantity": "Enter a number greater than 0"
+  "invalidQuantity": "Enter a number greater than 0",
+  "exportAllData": "Export all data to Excel",
+  "exportAllDataSub": "One file: customers, follow-ups, reminders, products, summaries",
+  "exportWorkbookHint": "One Excel file with 9 sheets, laid out like your follow-up workbook.",
+  "exportPeriod": "Period (follow-ups, reminders, summaries)",
+  "periodAll": "All time",
+  "periodCustom": "Custom dates",
+  "exportCustomersScope": "Customers",
+  "allCustomers": "All customers",
+  "onlyCustomer": "Only {name}",
+  "@onlyCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPreparing": "Preparing the Excel file…",
+  "exportStorageFull": "The phone storage is full. Free some space and try again.",
+  "exportThisCustomer": "Export this customer to Excel",
+  "exportRange": "{from} – {to}",
+  "@exportRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "account": "Account",
+  "addLedgerEntry": "Add entry",
+  "newLedgerEntry": "New ledger entry",
+  "editLedgerEntry": "Edit ledger entry",
+  "ledgerInvoice": "Invoice",
+  "ledgerPayment": "Payment",
+  "ledgerCreditNote": "Credit note",
+  "ledgerOpening": "Opening balance",
+  "ledgerDebitHint": "The customer owes more.",
+  "ledgerCreditHint": "The customer owes less.",
+  "recordPayment": "Record payment",
+  "paymentRecorded": "Payment recorded. Reminder marked done.",
+  "openAccount": "Open account",
+  "noLedgerEntries": "No invoices or payments yet.",
+  "ledgerEntrySaved": "Entry saved",
+  "ledgerEntryDeleted": "Entry deleted",
+  "deleteLedgerEntryTitle": "Delete this entry?",
+  "deleteLedgerEntryBody": "The balance will change. You can undo right after.",
+  "balanceOwes": "Owes {amount}",
+  "@balanceOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceCredit": "Credit {amount}",
+  "@balanceCredit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceSettled": "Settled ({currency})",
+  "@balanceSettled": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "overdueAmount": "Overdue: {amount}",
+  "@overdueAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "agingNotDue": "Not due yet",
+  "aging1to30": "1–30 days late",
+  "aging31to60": "31–60 days late",
+  "aging61to90": "61–90 days late",
+  "agingOver90": "Over 90 days late",
+  "dueDate": "Due date",
+  "dueSameDay": "Same day as the invoice",
+  "dueOn": "due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceNo": "Invoice no.",
+  "receiptNo": "Receipt no.",
+  "paymentMethod": "Payment method",
+  "chequeNo": "Cheque no.",
+  "chequeNoShort": "Cheque {number}",
+  "@chequeNoShort": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "chequeDueDate": "Cheque due date",
+  "chipOwesMoney": "Owes money",
+  "chipOverduePayment": "Overdue payment",
+  "sortBalanceHighest": "Balance (highest)",
+  "receivables": "Money owed to you",
+  "receivablesEmpty": "Nothing owed. Add invoices and payments from a customer's page.",
+  "receivablesOwed": "{count, plural, =1{1 customer owes} other{{count} customers owe}}",
+  "@receivablesOwed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receivablesOverdue": "Overdue: {amount}",
+  "@receivablesOverdue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerOrder": "Account entries order",
+  "newestFirst": "Newest first",
+  "oldestFirst": "Oldest first",
+  "exchangeRate": "Exchange rate",
+  "exchangeRateHelp": "SDG for 1 USD. Used only to show an approximate total in SDG. Amounts you entered never change.",
+  "addRate": "Add rate",
+  "sdgPerUsd": "SDG for 1 USD",
+  "currentRate": "Current rate",
+  "rateHistory": "History",
+  "noExchangeRate": "No rate yet. Add today's rate.",
+  "rateDeleted": "Rate deleted",
+  "approxSdg": "≈ {amount} at {rate} SDG/USD ({date})",
+  "@approxSdg": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "approxSdgExcludes": "({currencies} not included)",
+  "@approxSdgExcludes": {
+    "placeholders": {
+      "currencies": {
+        "type": "String"
+      }
+    }
+  },
+  "backupAndRestore": "Backup and restore",
+  "backupHelp": "The backup file holds all your data and voice notes, locked with your backup password. Send it outside this phone: WhatsApp to yourself, Gmail or Google Drive.",
+  "createBackupNow": "Create backup now",
+  "backupWorking": "Making the backup…",
+  "backupCreated": "Backup ready. Choose where to send it.",
+  "backupFailed": "Backup failed: {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shareBackup": "Share",
+  "saveToPhone": "Save to phone",
+  "backupSaved": "Backup saved",
+  "backupShareSubject": "SalesUp backup",
+  "restoreFromBackup": "Restore from backup",
+  "chooseBackupFile": "Choose the SalesUp backup file",
+  "restoreWorking": "Restoring…",
+  "restoreConfirmTitle": "Replace the data on this phone?",
+  "restoreMadeOn": "Backup made on {date} (SalesUp {version}).",
+  "@restoreMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreLastChange": "Last change in it: {date}.",
+  "@restoreLastChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreCounts": "{customers} customers, {followUps} follow-ups, {ledger} account entries, {reminders} reminders, {voice} voice notes.",
+  "@restoreCounts": {
+    "placeholders": {
+      "customers": {
+        "type": "int"
+      },
+      "followUps": {
+        "type": "int"
+      },
+      "ledger": {
+        "type": "int"
+      },
+      "reminders": {
+        "type": "int"
+      },
+      "voice": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreWarning": "Everything now on this phone will be replaced by the backup. A safety copy of today's data is kept on the phone first.",
+  "restoreReplace": "Replace my data",
+  "backupWrongPassword": "Wrong password, or this is not a SalesUp backup file. Nothing was changed.",
+  "backupNotABackup": "This file is not a SalesUp backup. Nothing was changed.",
+  "backupNewerVersion": "This backup was made by a newer SalesUp. Update the app first.",
+  "backupPassword": "Backup password",
+  "setBackupPassword": "Set a backup password",
+  "enterBackupPassword": "Enter the backup password",
+  "backupPasswordWarning": "You need this password to restore. If you forget it, the backup cannot be opened.",
+  "backupPasswordTooShort": "Use at least 6 characters.",
+  "passwordsDoNotMatch": "The two passwords are different.",
+  "repeatPassword": "Repeat password",
+  "rememberPassword": "Remember on this phone",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "backupPasswordSaved": "Saved on this phone",
+  "backupPasswordNotSaved": "Asked each time",
+  "backupPasswordHelp": "Write it down somewhere safe too. A new phone needs it.",
+  "forgetPassword": "Forget",
+  "backupReminder": "Reminder",
+  "weeklyBackupReminder": "Weekly backup reminder",
+  "backupReminderWhen": "Day and time",
+  "backupReminderTitle": "Time to back up SalesUp",
+  "backupReminderBody": "Tap to make a backup and send it to yourself.",
+  "noBackupYet": "No backup yet.",
+  "lastBackupDaysAgo": "{days, plural, =1{Last backup: 1 day ago.} other{Last backup: {days} days ago.}}",
+  "@lastBackupDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "lastBackupOn": "Last backup: {date}",
+  "@lastBackupOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backUpNow": "Back up now",
+  "appLock": "App lock",
+  "appLockSub": "Ask for a PIN or fingerprint to open SalesUp.",
+  "appLockNote": "The PIN stays on this phone only and is not in backups. If you forget it: Android Settings › Apps › SalesUp › Storage › Clear storage, then restore your backup.",
+  "enterPin": "Enter your PIN",
+  "wrongPin": "Wrong PIN",
+  "pinWait": "{seconds, plural, =1{Too many tries. Wait 1 second.} other{Too many tries. Wait {seconds} seconds.}}",
+  "@pinWait": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pinDigitsEntered": "{count} digits entered",
+  "@pinDigitsEntered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteDigit": "Delete digit",
+  "useFingerprint": "Fingerprint or face",
+  "useFingerprintSub": "Unlock without typing the PIN",
+  "fingerprintNotAvailable": "Not set up on this phone",
+  "unlockReason": "Unlock SalesUp",
+  "forgotPin": "Forgot PIN?",
+  "forgotPinBody": "There is no way around the PIN. Android Settings › Apps › SalesUp › Storage › Clear storage removes the app data on this phone; then open SalesUp and restore your backup.",
+  "chooseNewPin": "Choose a PIN (4 to 6 digits)",
+  "confirmNewPin": "Type the PIN again",
+  "enterCurrentPin": "Enter your current PIN",
+  "pinsDoNotMatch": "The two PINs are different. Try again.",
+  "lockTurnedOn": "App lock is on",
+  "lockTurnedOff": "App lock is off",
+  "pinChanged": "PIN changed",
+  "changePin": "Change PIN",
+  "lockAfter": "Lock after",
+  "lockImmediately": "Immediately",
+  "lockAfterMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@lockAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "on": "On",
+  "off": "Off"
 }

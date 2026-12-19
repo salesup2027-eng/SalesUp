@@ -50,6 +50,9 @@ class DbKeyStore {
   static const _keyName = 'salesup_db_key_v1';
   final FlutterSecureStorage _storage;
 
+  /// The stored key, or null.
+  Future<String?> read() => _storage.read(key: _keyName);
+
   Future<String> getOrCreate({required bool databaseExists}) async {
     final existing = await _storage.read(key: _keyName);
     if (existing != null) return existing;

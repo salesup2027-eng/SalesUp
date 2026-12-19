@@ -21,6 +21,9 @@ import '../../reminders/ui/reminder_tile.dart';
 import '../../../core/reminders.dart';
 import '../../../data/daos/reminders_dao.dart';
 import '../providers/home_providers.dart';
+import '../../backup/ui/backup_banner.dart';
+import '../../ledger/providers/ledger_providers.dart';
+import '../../ledger/ui/approx_sdg.dart';
 
 String periodLabel(AppLocalizations l, Period p) => switch (p) {
       Period.today => l.periodToday,
@@ -92,6 +95,7 @@ class HomeScreen extends ConsumerWidget {
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
+          const BackupBanner(),
           const SizedBox(height: Space.lg),
           if (c == null)
             const SkeletonBox(height: 176)
@@ -133,6 +137,8 @@ class HomeScreen extends ConsumerWidget {
           ),
           const SizedBox(height: Space.md),
           const _RemindersCard(),
+          const SizedBox(height: Space.md),
+          const _ReceivablesCard(),
           const SizedBox(height: Space.md),
           _UpNextCard(
             items: upNext.value,
@@ -665,6 +671,79 @@ class _RemindersCard extends ConsumerWidget {
                     context.push(Routes.reminder(item.reminder.id)),
               ),
         ],
+      ),
+    );
+  }
+}
+
+/// Money customers owe (ledger), per currency, and the overdue part.
+class _ReceivablesCard extends ConsumerWidget {
+  const _ReceivablesCard();
+
+  void _open(BuildContext context, WidgetRef ref, BalanceFilter b) {
+    final n = ref.read(customerFilterProvider.notifier);
+    n.setBalance(b);
+    n.setSort(CustomerSort.balanceHighest);
+    context.go(Routes.customers);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final totals = ref.watch(receivablesProvider).value;
+    if (totals == null) return const SkeletonBox(height: 96);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: totals.isEmpty
+            ? null
+            : () => _open(context, ref, BalanceFilter.owing),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.account_balance_wallet_outlined,
+                      color: theme.colorScheme.primary),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Text(l.receivables,
+                        style: theme.textTheme.titleMedium),
+                  ),
+                  if (!totals.isEmpty) const Icon(Icons.chevron_right),
+                ],
+              ),
+              const SizedBox(height: Space.sm),
+              if (totals.isEmpty)
+                Text(l.receivablesEmpty,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant))
+              else ...[
+                Text(
+                  l.receivablesOwed(totals.customersOwing),
+                  style: theme.textTheme.bodyMedium,
+                ),
+                Text(formatTotals(totals.owed),
+                    style: tabular(theme.textTheme.titleLarge)),
+                ApproxSdgLine(totals: totals.owed),
+                if (totals.overdue.isNotEmpty) ...[
+                  const SizedBox(height: Space.sm),
+                  InkWell(
+                    onTap: () => _open(context, ref, BalanceFilter.overdue),
+                    child: Text(
+                      l.receivablesOverdue(formatTotals(totals.overdue)),
+                      style: tabular(theme.textTheme.bodyMedium)
+                          .copyWith(color: theme.colorScheme.error),
+                    ),
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

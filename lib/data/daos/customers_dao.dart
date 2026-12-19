@@ -6,7 +6,19 @@ import '../../core/ids.dart';
 import '../../core/phone.dart';
 import '../db/database.dart';
 
-enum CustomerSort { name, recentlyAdded, lastContact, nextFollowUp, overdueFirst }
+enum CustomerSort {
+  name,
+  recentlyAdded,
+  lastContact,
+  nextFollowUp,
+  overdueFirst,
+
+  /// Largest amount owed first (0.8.0; sorted from the ledger, not SQL).
+  balanceHighest,
+}
+
+/// Ledger filter on the customers list (0.8.0).
+enum BalanceFilter { any, owing, overdue }
 
 /// Search + filters for the customers list.
 class CustomerFilter {
@@ -20,9 +32,13 @@ class CustomerFilter {
     this.typeIds = const {},
     this.statusIds = const {},
     this.productIds = const {},
+    this.balance = BalanceFilter.any,
   });
 
   final String search;
+
+  /// Customers who owe money / have an overdue payment (ledger).
+  final BalanceFilter balance;
 
   /// Selected categories (empty = all).
   final Set<String> categoryIds;
@@ -47,7 +63,10 @@ class CustomerFilter {
       productIds.length +
       (city != null ? 1 : 0);
 
-  int get chipFilterCount => statusIds.length + classIds.length;
+  int get chipFilterCount =>
+      statusIds.length +
+      classIds.length +
+      (balance == BalanceFilter.any ? 0 : 1);
 
   bool get isActive =>
       search.trim().isNotEmpty || activeFilterCount > 0 || chipFilterCount > 0;
@@ -62,6 +81,7 @@ class CustomerFilter {
     Set<String>? typeIds,
     Set<String>? statusIds,
     Set<String>? productIds,
+    BalanceFilter? balance,
   }) =>
       CustomerFilter(
         search: search ?? this.search,
@@ -73,6 +93,7 @@ class CustomerFilter {
         typeIds: typeIds ?? this.typeIds,
         statusIds: statusIds ?? this.statusIds,
         productIds: productIds ?? this.productIds,
+        balance: balance ?? this.balance,
       );
 }
 
@@ -316,7 +337,9 @@ LEFT JOIN lookups cat ON cat.id = c.category_id''';
     }
 
     final order = switch (f.sort) {
-      CustomerSort.name => 'c.name COLLATE NOCASE ASC',
+      CustomerSort.name ||
+      CustomerSort.balanceHighest =>
+        'c.name COLLATE NOCASE ASC',
       CustomerSort.recentlyAdded =>
         'c.created_at DESC, c.name COLLATE NOCASE',
       CustomerSort.lastContact =>

@@ -40,6 +40,7 @@ const List<(String, String, String, String, bool)> lookupSeed = [
   ('source', 'EXISTING_CLIENT', 'Existing Client', 'عميل حالي', false),
   ...classAndTypeSeed,
   ...customerStatusSeed,
+  ...paymentMethodSeed,
 ];
 
 /// Lists added in schema 2 (0.5.0) as they were then: customer class, type
@@ -61,6 +62,16 @@ const List<(String, String, String, String, bool)> customerStatusSeed = [
   ('customer_status', 'ACTIVE', 'Regular customer', 'عميل دائم', true),
   ('customer_status', 'INACTIVE', 'Inactive', 'غير نشط', false),
   ('customer_status', 'LOST', 'Lost', 'مفقود', false),
+];
+
+/// Payment methods (0.8.0, schema 4). Editable in Settings.
+const List<(String, String, String, String, bool)> paymentMethodSeed = [
+  ('payment_method', 'CASH', 'Cash', 'نقداً', false),
+  ('payment_method', 'BANKAK', 'Bankak', 'بنكك', false),
+  ('payment_method', 'FAWRY', 'Fawry', 'فوري', false),
+  ('payment_method', 'BANK_TRANSFER', 'Bank transfer', 'تحويل بنكي', false),
+  ('payment_method', 'CHEQUE', 'Cheque', 'شيك', true),
+  ('payment_method', 'OTHER', 'Other', 'أخرى', false),
 ];
 
 const List<(String, String, String, String, bool)> classAndTypeSeed = [

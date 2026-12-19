@@ -7,6 +7,11 @@ import '../features/followups/ui/followups_screen.dart';
 import '../features/followups/ui/interaction_form_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/home/ui/home_shell.dart';
+import '../features/backup/ui/backup_screen.dart';
+import '../features/ledger/ui/customer_ledger_screen.dart';
+import '../features/ledger/ui/ledger_entry_form_screen.dart';
+import '../features/lock/ui/lock_settings_screen.dart';
+import '../features/settings/ui/exchange_rate_screen.dart';
 import '../features/products/ui/product_form_screen.dart';
 import '../features/products/ui/products_screen.dart';
 import '../features/reminders/ui/reminder_form_screen.dart';
@@ -60,6 +65,28 @@ abstract final class Routes {
   static const products = '/products';
   static const newProduct = '/product/new';
   static String product(String id) => '/product/$id';
+
+  // 0.8.0
+  static String customerLedger(String customerId) =>
+      '/customer/$customerId/ledger';
+
+  /// New ledger entry; optional customer, kind code and the payment
+  /// reminder it collects.
+  static String newLedgerEntry(
+      {String? customerId, String? kindCode, String? reminderId}) {
+    final q = <String, String>{
+      'customer': ?customerId,
+      'kind': ?kindCode,
+      'reminder': ?reminderId,
+    };
+    return Uri(path: '/ledger/new', queryParameters: q.isEmpty ? null : q)
+        .toString();
+  }
+
+  static String ledgerEntry(String id) => '/ledger/$id';
+  static const backup = '/settings/backup';
+  static const appLock = '/settings/lock';
+  static const exchangeRate = '/settings/exchange-rate';
 }
 
 /// Shell branch indexes (bottom bar order).
@@ -112,6 +139,39 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/customer/:id',
         builder: (context, state) =>
             CustomerFormScreen(customerId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/customer/:id/ledger',
+        builder: (context, state) =>
+            CustomerLedgerScreen(customerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/ledger/new',
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          return LedgerEntryFormScreen(
+            customerId: q['customer'],
+            kindCode: q['kind'],
+            reminderId: q['reminder'],
+          );
+        },
+      ),
+      GoRoute(
+        path: '/ledger/:id',
+        builder: (context, state) =>
+            LedgerEntryFormScreen(entryId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: Routes.backup,
+        builder: (context, state) => const BackupScreen(),
+      ),
+      GoRoute(
+        path: Routes.appLock,
+        builder: (context, state) => const LockSettingsScreen(),
+      ),
+      GoRoute(
+        path: Routes.exchangeRate,
+        builder: (context, state) => const ExchangeRateScreen(),
       ),
       GoRoute(
         path: '/followup/new',

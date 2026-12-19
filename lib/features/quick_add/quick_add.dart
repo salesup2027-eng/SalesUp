@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router.dart';
+import '../ledger/ui/ledger_entry_form_screen.dart' show ledgerSavedResult;
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -58,6 +59,11 @@ final List<QuickAction> quickActions = [
     route: Routes.newReminder(kindCode: 'PAYMENT'),
   ),
   QuickAction(
+    icon: Icons.account_balance_wallet_outlined,
+    label: (l) => l.recordPayment,
+    route: Routes.newLedgerEntry(kindCode: 'PAYMENT'),
+  ),
+  QuickAction(
     icon: Icons.inventory_2_outlined,
     label: (l) => l.products,
     route: Routes.products,
@@ -79,6 +85,8 @@ Future<void> runQuickAction(BuildContext context, QuickAction action) async {
     messenger.showSnackBar(SnackBar(content: Text(l.followUpSaved)));
   } else if (result == reminderSavedResult) {
     messenger.showSnackBar(SnackBar(content: Text(l.reminderSaved)));
+  } else if (result == ledgerSavedResult) {
+    messenger.showSnackBar(SnackBar(content: Text(l.ledgerEntrySaved)));
   } else if (result != null && result.startsWith(productSavedResult)) {
     messenger.showSnackBar(SnackBar(content: Text(l.productSaved)));
   }

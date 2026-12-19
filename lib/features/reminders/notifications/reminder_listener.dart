@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/router.dart';
 import '../../../data/providers.dart';
+import '../../backup/backup_reminder.dart';
 import 'reminder_notifications.dart';
 
 /// Handles taps on reminder notifications (open the reminder) and their
@@ -33,6 +34,8 @@ class _ReminderNotificationListenerState
     _sub = service.responses.listen(_handle);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await ref.read(reminderRepositoryProvider).syncNotifications();
+      await scheduleBackupReminder(
+          await ref.read(settingsRepositoryProvider).get());
       final launch = service.takeLaunchResponse();
       if (launch != null) await _handle(launch);
     });
@@ -40,6 +43,10 @@ class _ReminderNotificationListenerState
 
   Future<void> _handle(NotificationResponse response) async {
     final payload = response.payload ?? '';
+    if (payload == backupPayload) {
+      ref.read(routerProvider).push(Routes.backup);
+      return;
+    }
     if (!payload.startsWith(reminderPayloadPrefix)) return;
     final id = payload.substring(reminderPayloadPrefix.length);
     final repo = ref.read(reminderRepositoryProvider);

@@ -97,3 +97,16 @@ Future<void> applyCustomerStatusV3(AppDatabase db) async {
         isSystem: const Value(true),
       ));
 }
+
+/// Schema 3 → 4 (0.8.0): customer ledger, exchange rates and the payment
+/// method list. Only adds; no existing row is changed.
+Future<void> migrateToV4(AppDatabase db, Migrator m) async {
+  await m.createTable(db.ledgerEntries);
+  await m.createIndex(db.idxLedgerCustomerDate);
+  await m.createIndex(db.idxLedgerDate);
+  await m.createTable(db.exchangeRates);
+  await db.batch((b) {
+    b.insertAll(db.lookups, lookupCompanions(paymentMethodSeed),
+        mode: InsertMode.insertOrIgnore);
+  });
+}
