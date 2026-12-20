@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,7 +181,7 @@ class _WorkbookExportSheetState extends ConsumerState<WorkbookExportSheet> {
       );
       final data =
           await loadWorkbookData(ref.read(databaseProvider), options);
-      final result = await Isolate.run(() => buildWorkbook(data));
+      final result = await buildWorkbookInBackground(data);
       final name = workbookFileName(khartoumNow());
       await shareXlsx(
         bytes: result.bytes,

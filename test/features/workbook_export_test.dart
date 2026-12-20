@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -314,4 +315,48 @@ void main() {
     expect(back.last.data, entries.last.data);
     expect(crc32(utf8.encode('123456789')), 0xCBF43926);
   });
+
+  test('background build works when called from a screen (phone share bug)',
+      () async {
+    final o = const WorkbookOptions();
+    final d = await loadWorkbookData(db, o);
+    final data = WorkbookData(
+      options: o,
+      today: _today,
+      customers: d.customers,
+      interactions: d.interactions,
+      reminders: d.reminders,
+      products: d.products,
+      links: d.links,
+      lookups: d.lookups,
+    );
+    final screen = _FakeScreen();
+    try {
+      final r = await screen.share(data, inline: false);
+      expect(r.bytes, isNotEmpty);
+      // The 0.8.0 code (Isolate.run inline next to a closure that uses
+      // `this`) fails exactly like on the phone.
+      await expectLater(screen.share(data, inline: true), throwsArgumentError);
+    } finally {
+      screen.port.close();
+    }
+  });
+}
+
+/// Stands in for the export sheet's State: it holds something that cannot
+/// go to another isolate and uses `this` in a closure, like setState.
+class _FakeScreen {
+  final port = ReceivePort();
+  bool busy = false;
+
+  void _set(void Function() f) => f();
+
+  Future<WorkbookResult> share(WorkbookData data, {required bool inline}) async {
+    _set(() => busy = true);
+    final r = inline
+        ? await Isolate.run(() => buildWorkbook(data))
+        : await buildWorkbookInBackground(data);
+    _set(() => busy = false);
+    return r;
+  }
 }

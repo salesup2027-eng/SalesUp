@@ -144,8 +144,7 @@ class BackupService {
       final path = out.path;
       final createdAt = nowUtcIso();
       final schema = db.schemaVersion;
-      await Isolate.run(() => _finishBackup(
-          path, key, password, voiceDir, createdAt, schema));
+      await _runFinishBackup(path, key, password, voiceDir, createdAt, schema);
       return out;
     } catch (e) {
       if (out.existsSync()) {
@@ -161,19 +160,7 @@ class BackupService {
   /// Reads what [file] holds, checking the password. Throws
   /// [BackupException] when it cannot be used.
   Future<BackupInfo> inspect(File file, String password, {int? appSchema}) {
-    final path = file.path;
-    return Isolate.run(() {
-      final raw = _openWithPassword(path, password);
-      try {
-        final info = BackupInfo.fromMeta(_readMeta(raw));
-        if (appSchema != null && info.schemaVersion > appSchema) {
-          throw BackupException(BackupError.newerVersion, info.appVersion);
-        }
-        return info;
-      } finally {
-        raw.dispose();
-      }
-    });
+    return _runInspect(file.path, password, appSchema);
   }
 
   /// Step 1 of a restore, while the app database is still open: keeps a
@@ -196,8 +183,7 @@ class BackupService {
       final voiceOut = p.join(supportDir, _restoreVoice);
       final key = deviceHexKey;
       final deviceId = DeviceIdHolder.value;
-      await Isolate.run(() =>
-          _unpackBackup(readyPath, password, key, voiceOut, deviceId));
+      await _runUnpackBackup(readyPath, password, key, voiceOut, deviceId);
       return info;
     } catch (e) {
       await _cleanupPrepared();
@@ -391,3 +377,31 @@ void _unpackBackup(String path, String password, String deviceKey,
     again.dispose();
   }
 }
+
+// Isolate entry points. They are top-level and not async on purpose: a
+// closure made inside an async method also captures that method's state
+// (its Future completer, `this`, the database), which cannot be sent to
+// another isolate ("SendPort.send() restrictions" on the phone).
+
+Future<void> _runFinishBackup(String path, String key, String password,
+        String voiceDir, String createdAt, int schema) =>
+    Isolate.run(
+        () => _finishBackup(path, key, password, voiceDir, createdAt, schema));
+
+Future<void> _runUnpackBackup(String path, String password, String key,
+        String voiceOut, String deviceId) =>
+    Isolate.run(() => _unpackBackup(path, password, key, voiceOut, deviceId));
+
+Future<BackupInfo> _runInspect(String path, String password, int? appSchema) =>
+    Isolate.run(() {
+      final raw = _openWithPassword(path, password);
+      try {
+        final info = BackupInfo.fromMeta(_readMeta(raw));
+        if (appSchema != null && info.schemaVersion > appSchema) {
+          throw BackupException(BackupError.newerVersion, info.appVersion);
+        }
+        return info;
+      } finally {
+        raw.dispose();
+      }
+    });

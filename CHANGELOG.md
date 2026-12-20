@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 – Fix Excel share (2026-12-20)
+
+- Fixed: "Share Excel file" failed with an error about SendPort.send() restrictions. The workbook is built in a background isolate, and the code that started it also carried the screen itself, which cannot be sent there. The background build now starts from a separate function that only receives the data. The same safety change is applied to backup and restore. A test reproduces the old error and checks the fix.
+
 ## 0.8.0 – Backup, app lock, customer accounts (2026-12-19)
 
 - Backup and restore (Settings › Backup): one password-protected .salesup file with the whole database and all voice notes. Share it (WhatsApp, Drive, email) or save it to a folder. Restore checks the password, shows what is inside (date, customers, entries) and keeps a safety copy of the current data before replacing it. A backup from phone A restores on phone B. Weekly backup reminder (day and time can be changed) and an amber banner on Home when the last backup is older than 7 days.

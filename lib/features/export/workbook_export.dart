@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:excel/excel.dart' as xl;
@@ -910,3 +911,10 @@ WorkbookResult buildWorkbook(WorkbookData data) {
 
 String _num(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+/// Builds the workbook in a background isolate. Top-level and not async on
+/// purpose: a closure made inside an async widget method also captures the
+/// widget state and its Future completer, which cannot be sent to another
+/// isolate (the 0.7/0.8 "SendPort.send() restrictions" error on the phone).
+Future<WorkbookResult> buildWorkbookInBackground(WorkbookData data) =>
+    Isolate.run(() => buildWorkbook(data));
