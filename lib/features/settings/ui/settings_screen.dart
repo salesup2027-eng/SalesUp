@@ -185,6 +185,14 @@ class SettingsScreen extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(Routes.products),
               ),
+              _Header(l.importFromExcel),
+              ListTile(
+                leading: const Icon(Icons.upload_file_outlined),
+                title: Text(l.importCustomersTitle),
+                subtitle: Text(l.importCustomersSub),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Routes.importCustomers),
+              ),
               _Header(l.exportToExcel),
               ListTile(
                 leading: const Icon(Icons.table_view_outlined),

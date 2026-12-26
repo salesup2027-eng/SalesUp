@@ -242,6 +242,36 @@ String? _blankToNull(String? s) {
   return (t == null || t.isEmpty) ? null : t;
 }
 
+/// A customer to add from an Excel file, with its code in the file if any.
+class CustomerImportItem {
+  const CustomerImportItem(this.draft, {this.code});
+  final CustomerDraft draft;
+  final String? code;
+}
+
+/// A list value (category, source …) the file has and the app does not.
+class NewLookup {
+  const NewLookup({required this.id, required this.type, required this.label});
+  final String id;
+  final String type;
+  final String label;
+}
+
+/// What an import changed (needed to undo it).
+class CustomerImportOutcome {
+  const CustomerImportOutcome({
+    required this.createdIds,
+    required this.before,
+    required this.createdLookupIds,
+  });
+
+  final List<String> createdIds;
+
+  /// Customers whose empty fields were filled, as they were before.
+  final List<Customer> before;
+  final List<String> createdLookupIds;
+}
+
 class CustomersDao {
   CustomersDao(this.db);
   final AppDatabase db;
@@ -552,44 +582,106 @@ ORDER BY n DESC, l.sort''';
           prefix, nextCustomerSequence(existing, prefix), codes.digits);
 
       final id = newId();
-      final x = _extra(d);
-      await db.into(db.customers).insert(CustomersCompanion.insert(
-            id: Value(id),
-            code: code,
-            name: d.name.trim(),
-            phone: Value(_blankToNull(d.phone)),
-            phoneRaw: Value(_blankToNull(d.phoneRaw)),
-            company: Value(_blankToNull(d.company)),
-            city: Value(_blankToNull(d.city)),
-            categoryId: Value(d.categoryId),
-            sourceId: Value(d.sourceId),
-            dateAdded: Value(_blankToNull(d.dateAdded) ?? todayIso()),
-            accountManager: Value(_blankToNull(d.accountManager)),
-            notes: Value(_blankToNull(d.notes)),
-          ).copyWith(
-            nameAlt: x.nameAlt,
-            contactPerson: x.contactPerson,
-            jobTitle: x.jobTitle,
-            phone2: x.phone2,
-            phone2Raw: x.phone2Raw,
-            whatsapp: x.whatsapp,
-            whatsappRaw: x.whatsappRaw,
-            email: x.email,
-            state: x.state,
-            address: x.address,
-            commercialRegNo: x.commercialRegNo,
-            taxNo: x.taxNo,
-            classId: x.classId,
-            typeId: x.typeId,
-            statusId: x.statusId,
-            productIds: x.productIds,
-            creditLimit: x.creditLimit,
-            creditCurrency: x.creditCurrency,
-            paymentTerms: x.paymentTerms,
-          ));
+      await db.into(db.customers).insert(_newRow(id, code, d));
       return (await getById(id))!;
     });
   }
+
+  /// Excel import: adds [newCustomers] and [newLookups] and fills the empty
+  /// fields of the customers in [fill], all or nothing. A code from the file
+  /// is kept when it is free; the others get the next code for [codes].
+  Future<CustomerImportOutcome> importAll({
+    required List<CustomerImportItem> newCustomers,
+    required List<NewLookup> newLookups,
+    required List<(String, CustomerDraft)> fill,
+    required CodeSettings codes,
+  }) {
+    return db.transaction(() async {
+      final lookups = await db.select(db.lookups).get();
+      final categoryCodes = {for (final l in lookups) l.id: l.code};
+      final sorts = <String, int>{};
+      for (final l in lookups) {
+        if (l.sort > (sorts[l.type] ?? 0)) sorts[l.type] = l.sort;
+      }
+      final lookupRows = <LookupsCompanion>[];
+      for (final n in newLookups) {
+        final sort = (sorts[n.type] ?? 0) + 1;
+        sorts[n.type] = sort;
+        lookupRows.add(LookupsCompanion.insert(
+          id: Value(n.id),
+          type: n.type,
+          code: 'CUSTOM_${n.id.substring(0, 8).toUpperCase()}',
+          labelEn: n.label,
+          labelAr: n.label,
+          sort: Value(sort),
+        ));
+      }
+
+      // Deleted customers keep their code, so their codes count as used.
+      final used = (await db
+              .customSelect('SELECT code FROM customers')
+              .map((r) => r.read<String>('code'))
+              .get())
+          .toSet();
+      final kept = <int, String>{};
+      for (var i = 0; i < newCustomers.length; i++) {
+        final code = newCustomers[i].code;
+        if (code != null && used.add(code)) kept[i] = code;
+      }
+      final next = <String, int>{};
+      final ids = <String>[];
+      final rows = <CustomersCompanion>[];
+      for (var i = 0; i < newCustomers.length; i++) {
+        final d = newCustomers[i].draft;
+        var code = kept[i];
+        if (code == null) {
+          final prefix = codes.prefixFor(categoryCodes[d.categoryId]);
+          final seq = next[prefix] ?? nextCustomerSequence(used, prefix);
+          next[prefix] = seq + 1;
+          code = formatCustomerCode(prefix, seq, codes.digits);
+        }
+        final id = newId();
+        ids.add(id);
+        rows.add(_newRow(id, code, d));
+      }
+      await db.batch((b) {
+        b.insertAll(db.lookups, lookupRows);
+        b.insertAll(db.customers, rows);
+      });
+
+      final before = <String, Customer>{};
+      for (final (id, d) in fill) {
+        final c = await getById(id);
+        if (c == null) continue;
+        final filled = _fillBlanks(c, d);
+        if (filled == c) continue;
+        before.putIfAbsent(id, () => c);
+        await db.update(db.customers).replace(filled.copyWith(
+            updatedAt: nowUtcIso(), deviceId: DeviceIdHolder.value));
+      }
+      return CustomerImportOutcome(
+        createdIds: ids,
+        before: before.values.toList(),
+        createdLookupIds: [for (final n in newLookups) n.id],
+      );
+    });
+  }
+
+  /// Takes back an import that was just made: removes what it added and puts
+  /// the filled customers back as they were.
+  Future<void> undoImport(CustomerImportOutcome o) => db.transaction(() async {
+        for (final c in o.before) {
+          await db.update(db.customers).replace(c);
+        }
+        await db.batch((b) {
+          for (final id in o.createdIds) {
+            b.deleteWhere(db.customers, (c) => c.id.equals(id));
+          }
+          for (final id in o.createdLookupIds) {
+            b.deleteWhere(db.lookups, (l) => l.id.equals(id));
+          }
+        });
+      });
 
   Future<void> update(String id, CustomerDraft d) {
     final x = _extra(d);
@@ -647,6 +739,72 @@ ORDER BY n DESC, l.sort''';
           deviceId: Value(DeviceIdHolder.value),
         ),
       );
+}
+
+/// A full insert row for a new customer.
+CustomersCompanion _newRow(String id, String code, CustomerDraft d) =>
+    _extra(d).copyWith(
+      id: Value(id),
+      code: Value(code),
+      name: Value(d.name.trim()),
+      phone: Value(_blankToNull(d.phone)),
+      phoneRaw: Value(_blankToNull(d.phoneRaw)),
+      company: Value(_blankToNull(d.company)),
+      city: Value(_blankToNull(d.city)),
+      categoryId: Value(d.categoryId),
+      sourceId: Value(d.sourceId),
+      dateAdded: Value(_blankToNull(d.dateAdded) ?? todayIso()),
+      accountManager: Value(_blankToNull(d.accountManager)),
+      notes: Value(_blankToNull(d.notes)),
+    );
+
+/// [c] with its empty fields taken from [d]; nothing is overwritten.
+Customer _fillBlanks(Customer c, CustomerDraft d) {
+  Value<String?> pick(String? old, String? fresh) =>
+      Value(_blankToNull(old) == null ? _blankToNull(fresh) ?? old : old);
+  final known = {?c.phone, ?c.phone2, ?c.whatsapp};
+  // A number the customer already has is not repeated in another field.
+  bool addNumber(String? old, String? oldRaw, String? fresh) =>
+      _blankToNull(old) == null &&
+      _blankToNull(oldRaw) == null &&
+      fresh != null &&
+      known.add(fresh);
+  final phone = addNumber(c.phone, c.phoneRaw, d.phone);
+  final phone2 = addNumber(c.phone2, c.phone2Raw, d.phone2);
+  final whatsapp = addNumber(c.whatsapp, c.whatsappRaw, d.whatsapp);
+  final noProducts = c.categoryId == null && splitIds(c.productIds).isEmpty;
+  final noCredit = c.creditLimit == null && d.creditLimit != null;
+  return c.copyWith(
+    phone: Value(phone ? d.phone : c.phone),
+    phoneRaw: Value(phone ? d.phoneRaw : c.phoneRaw),
+    phone2: Value(phone2 ? d.phone2 : c.phone2),
+    phone2Raw: Value(phone2 ? d.phone2Raw : c.phone2Raw),
+    whatsapp: Value(whatsapp ? d.whatsapp : c.whatsapp),
+    whatsappRaw: Value(whatsapp ? d.whatsappRaw : c.whatsappRaw),
+    company: pick(c.company, d.company),
+    city: pick(c.city, d.city),
+    accountManager: pick(c.accountManager, d.accountManager),
+    notes: pick(c.notes, d.notes),
+    nameAlt: pick(c.nameAlt, d.nameAlt),
+    contactPerson: pick(c.contactPerson, d.contactPerson),
+    jobTitle: pick(c.jobTitle, d.jobTitle),
+    email: pick(c.email, d.email),
+    state: pick(c.state, d.state),
+    address: pick(c.address, d.address),
+    commercialRegNo: pick(c.commercialRegNo, d.commercialRegNo),
+    taxNo: pick(c.taxNo, d.taxNo),
+    paymentTerms: pick(c.paymentTerms, d.paymentTerms),
+    sourceId: pick(c.sourceId, d.sourceId),
+    classId: pick(c.classId, d.classId),
+    typeId: pick(c.typeId, d.typeId),
+    statusId: pick(c.statusId, d.statusId),
+    categoryId: Value(noProducts ? d.categoryId : c.categoryId),
+    productIds: Value(noProducts && d.productIds.isNotEmpty
+        ? d.productIds.join(',')
+        : c.productIds),
+    creditLimit: Value(noCredit ? d.creditLimit : c.creditLimit),
+    creditCurrency: Value(noCredit ? d.creditCurrency : c.creditCurrency),
+  );
 }
 
 /// Registration and classification columns of [d] (schema 2).

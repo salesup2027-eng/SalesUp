@@ -93,6 +93,11 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
         title: Text(l.customers),
         actions: [
           IconButton(
+            tooltip: l.importFromExcel,
+            onPressed: () => context.push(Routes.importCustomers),
+            icon: const Icon(Icons.upload_file_outlined),
+          ),
+          IconButton(
             tooltip: l.exportToExcel,
             onPressed: _export,
             icon: const Icon(Icons.ios_share),
@@ -154,6 +159,8 @@ class _CustomersListScreenState extends ConsumerState<CustomersListScreen> {
                     message: l.noCustomers,
                     actionLabel: l.addCustomer,
                     onAction: () => _openForm(),
+                    secondLabel: l.importFromExcel,
+                    onSecond: () => context.push(Routes.importCustomers),
                   );
           }
           return ListView.separated(

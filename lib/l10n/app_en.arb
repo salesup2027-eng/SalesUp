@@ -891,5 +891,179 @@
     }
   },
   "on": "On",
-  "off": "Off"
+  "off": "Off",
+  "importFromExcel": "Import from Excel",
+  "importCustomersTitle": "Import customers",
+  "importCustomersSub": "Add many customers at once from an Excel file",
+  "importIntro": "Add all your customers at once",
+  "importStep1": "Choose your Excel file. Any customer list works, with English or Arabic titles.",
+  "importStep2": "Check the list. Nothing is added until you tap Import.",
+  "importStep3": "Tap Import. You can undo it right after.",
+  "importChooseFile": "Choose Excel file",
+  "importChooseOther": "Choose another file",
+  "importFileTypes": "Excel (.xlsx) or CSV, up to {rows} rows. The file stays on your phone.",
+  "@importFileTypes": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoFile": "No Excel file yet?",
+  "importNoFileBody": "Get a blank sheet with the right titles and drop-down lists, fill it in, then choose it here.",
+  "importTemplateSave": "Save blank sheet",
+  "importTemplateShare": "Share",
+  "importTemplateSaved": "Blank sheet saved. Open it in Excel or Google Sheets.",
+  "importReading": "Reading the file…",
+  "importSheet": "Sheet",
+  "importOldFile": "This is an old Excel file (.xls) or it has a password. In Excel, save it as .xlsx without a password, then try again.",
+  "importNotExcel": "This is not an Excel file. Choose a file that ends in .xlsx or .csv.",
+  "importTooLarge": "This file is too large. Split it into files of up to {rows} rows.",
+  "@importTooLarge": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      }
+    }
+  },
+  "importCsvEncoding": "This CSV file cannot be read correctly. In Excel, save it as .xlsx, then try again.",
+  "importEmpty": "This file has no data.",
+  "importReadFailed": "Could not read the file: {error}",
+  "@importReadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importColumns": "Columns: {matched} of {total} matched",
+  "@importColumns": {
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importColumnsHint": "Tap to change what each column is",
+  "importColumn": "Column {letter}",
+  "@importColumn": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "importSkipColumn": "Do not import",
+  "importNeedName": "Choose which column has the customer name.",
+  "importFilterReady": "New",
+  "importFilterExisting": "Already in app",
+  "importFilterCheck": "Check",
+  "importFilterNoName": "No name",
+  "importFillBlanks": "Complete existing customers",
+  "importFillBlanksSub": "Fill in only the empty details of customers already in the app. Nothing is replaced.",
+  "importNewLists": "Add new list values",
+  "importNewListsSub": "Not in your lists yet: {values}",
+  "@importNewListsSub": {
+    "placeholders": {
+      "values": {
+        "type": "String"
+      }
+    }
+  },
+  "importRow": "Row {row}",
+  "@importRow": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "importAlreadyIn": "Already in the app: {name} ({code})",
+  "@importAlreadyIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "importSamePhone": "Same phone as {name} ({code}). Tick to add anyway.",
+  "@importSamePhone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "importRepeated": "Repeats row {row} of the file. Tick to add anyway.",
+  "@importRepeated": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoNameRow": "No customer name, so it cannot be added",
+  "importWarnBadPhone": "Phone number not recognised; kept as written",
+  "importWarnNoPhone": "No phone number",
+  "importWarnBadDate": "Date not recognised; today is used",
+  "importWarnCredit": "Credit limit not recognised; left empty",
+  "importWarnSameName": "Another customer has this name with a different phone",
+  "importNothing": "No customers in this group.",
+  "importSelectAll": "Select all",
+  "importSelectNone": "Select none",
+  "importButton": "{count, plural, =0{Nothing to import} =1{Import 1 customer} other{Import {count} customers}}",
+  "@importButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importButtonFill": "Complete existing customers",
+  "importDoneTitle": "{count, plural, =0{No customers added} =1{1 customer added} other{{count} customers added}}",
+  "@importDoneTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDoneFilled": "{count, plural, =0{No existing customers changed} =1{1 existing customer completed} other{{count} existing customers completed}}",
+  "@importDoneFilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDoneSkipped": "{count, plural, =1{1 row was not imported} other{{count} rows were not imported}}",
+  "@importDoneSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importViewCustomers": "View customers",
+  "importUndo": "Undo import",
+  "importUndoTitle": "Undo this import?",
+  "importUndoBody": "The customers it added are removed and the completed ones go back to how they were.",
+  "importUndone": "Import undone",
+  "importFailed": "Import failed, nothing was added: {error}",
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

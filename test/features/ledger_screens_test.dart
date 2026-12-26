@@ -149,6 +149,12 @@ void main() {
     router.push('/form');
     await _settle(tester, find.byType(SaveBar));
     expect(tester.takeException(), isNull);
+    // A long weekday name wraps and can push the amount below the screen.
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextFormField, 'المبلغ *'),
+      50,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'المبلغ *'),
       '1,250,000',
@@ -158,8 +164,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
-    await tester.pump();
+    await tester.ensureVisible(find.text('بنكك'));
+    await tester.pumpAndSettle();
     expect(find.text('بنكك'), findsOneWidget);
     await tester.tap(find.text('بنكك'));
     await tester.pump();

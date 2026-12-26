@@ -1,3 +1,3 @@
 /// Keep in sync with `version:` in pubspec.yaml.
-const appVersion = '0.8.1';
+const appVersion = '0.9.0';
 const appName = 'SalesUp';

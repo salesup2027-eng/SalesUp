@@ -58,6 +58,24 @@ class CustomerRepository {
     return _dao.insert(draft, settings.codes);
   }
 
+  /// Adds customers from an Excel file (all or nothing).
+  Future<CustomerImportOutcome> importAll({
+    required List<CustomerImportItem> newCustomers,
+    required List<NewLookup> newLookups,
+    required List<(String, CustomerDraft)> fill,
+  }) async {
+    final settings = await _settings.get();
+    return _dao.importAll(
+      newCustomers: newCustomers,
+      newLookups: newLookups,
+      fill: fill,
+      codes: settings.codes,
+    );
+  }
+
+  Future<void> undoImport(CustomerImportOutcome outcome) =>
+      _dao.undoImport(outcome);
+
   Future<void> update(String id, CustomerDraft draft) => _dao.update(id, draft);
   Future<void> delete(String id) => _dao.softDelete(id);
   Future<void> restore(String id) => _dao.restore(id);

@@ -45,12 +45,18 @@ class EmptyState extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.secondLabel,
+    this.onSecond,
   });
 
   final IconData icon;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Optional second, quieter action.
+  final String? secondLabel;
+  final VoidCallback? onSecond;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +78,10 @@ class EmptyState extends StatelessWidget {
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: Space.lg),
               FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+            ],
+            if (secondLabel != null && onSecond != null) ...[
+              const SizedBox(height: Space.sm),
+              TextButton(onPressed: onSecond, child: Text(secondLabel!)),
             ],
           ],
         ),
@@ -115,7 +125,9 @@ class SaveBar extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+
+  /// Null = disabled.
+  final VoidCallback? onPressed;
   final bool saving;
   final IconData icon;
 

@@ -49,6 +49,11 @@ final List<QuickAction> quickActions = [
     route: Routes.newCustomer,
   ),
   QuickAction(
+    icon: Icons.upload_file_outlined,
+    label: (l) => l.importFromExcel,
+    route: Routes.importCustomers,
+  ),
+  QuickAction(
     icon: Icons.alarm_add,
     label: (l) => l.newReminder,
     route: Routes.newReminder(),
@@ -114,7 +119,7 @@ class QuickAddSheet extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.fromSTEB(
             Space.lg, 0, Space.lg, Space.lg),
         child: Column(

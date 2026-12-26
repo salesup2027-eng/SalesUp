@@ -6,6 +6,7 @@ import '../features/customers/ui/customers_list_screen.dart';
 import '../features/followups/ui/followups_screen.dart';
 import '../features/followups/ui/interaction_form_screen.dart';
 import '../features/home/ui/home_screen.dart';
+import '../features/import/ui/customer_import_screen.dart';
 import '../features/home/ui/home_shell.dart';
 import '../features/backup/ui/backup_screen.dart';
 import '../features/ledger/ui/customer_ledger_screen.dart';
@@ -26,6 +27,7 @@ abstract final class Routes {
   static const followUps = '/followups';
   static const reports = '/reports';
   static const newCustomer = '/customer/new';
+  static const importCustomers = '/import/customers';
   static String customer(String id) => '/customer/$id';
   static const settings = '/settings';
 
@@ -134,6 +136,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.newCustomer,
         builder: (context, state) => const CustomerFormScreen(),
+      ),
+      GoRoute(
+        path: Routes.importCustomers,
+        builder: (context, state) => const CustomerImportScreen(),
       ),
       GoRoute(
         path: '/customer/:id',

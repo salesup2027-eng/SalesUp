@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0 – Import customers from Excel (2026-12-22)
+
+- Import from Excel (Customers › upload icon, the + button, Settings, and the empty Customers screen): choose an .xlsx or .csv file, check the list, tap Import.
+- Titles are recognised in English and Arabic, in any order; the best sheet is chosen automatically. Every column can be changed, and lists without titles work too.
+- Customers already in the app are never added twice. Same phone with another name, and repeated rows, wait under "Check". Optional: fill in only the empty details of existing customers.
+- Customer IDs from the file are kept when they are free. New categories, sources etc. can be added to the lists.
+- Undo right after the import. Blank sheet with drop-down lists to fill in (Save or Share).
+- No new packages and no database change.
+- Fixed a ledger test that failed on some weekdays and would have stopped the build.
+
 ## 0.8.1 – Fix Excel share (2026-12-20)
 
 - Fixed: "Share Excel file" failed with an error about SendPort.send() restrictions. The workbook is built in a background isolate, and the code that started it also carried the screen itself, which cannot be sent there. The background build now starts from a separate function that only receives the data. The same safety change is applied to backup and restore. A test reproduces the old error and checks the fix.

@@ -10,6 +10,7 @@ class SheetPolish {
     required this.columns,
     required this.rows,
     this.rtl = false,
+    this.dropdowns = const {},
   });
 
   /// Sheet name as written in the workbook.
@@ -19,6 +20,10 @@ class SheetPolish {
   final int columns;
   final int rows;
   final bool rtl;
+
+  /// Drop-down lists: 1-based column → list range (`Lists!$A$2:$A$9`), for
+  /// the rows under the header. Typing another value is still allowed.
+  final Map<int, String> dropdowns;
 }
 
 /// One file inside a zip.
@@ -89,6 +94,21 @@ Uint8List polishXlsx(Uint8List xlsx, List<SheetPolish> sheets) {
           '\$A\$1:\$$lastCol\$${polish.rows < 1 ? 1 : polish.rows}'
           '</definedName>');
     }
+    if (polish.dropdowns.isNotEmpty) {
+      final items = [
+        for (final e in polish.dropdowns.entries)
+          '<dataValidation type="list" allowBlank="1" showErrorMessage="0" '
+              'sqref="${columnLetters(e.key)}2:${columnLetters(e.key)}2000">'
+              '<formula1>${_escape(e.value)}</formula1></dataValidation>',
+      ];
+      final block = '<dataValidations count="${items.length}">'
+          '${items.join()}</dataValidations>';
+      // After autoFilter, before the page settings (order fixed by Excel).
+      xml = xml.contains('<autoFilter')
+          ? xml.replaceFirstMapped(
+              RegExp('<autoFilter[^>]*/>'), (m) => '${m[0]}$block')
+          : xml.replaceFirst('</sheetData>', '</sheetData>$block');
+    }
     put(path, xml);
   }
 
@@ -123,8 +143,9 @@ String _unescape(String s) => s
 
 final _raw = ZLibCodec(raw: true, level: 6);
 
-/// Reads every file of a zip (stored or deflated entries).
-List<ZipEntry> readZip(Uint8List bytes) {
+/// Reads the files of a zip (stored or deflated entries); only the names
+/// accepted by [where], if given.
+List<ZipEntry> readZip(Uint8List bytes, {bool Function(String name)? where}) {
   final b = ByteData.sublistView(bytes);
   var eocd = bytes.length - 22;
   while (eocd >= 0 && b.getUint32(eocd, Endian.little) != 0x06054b50) {
@@ -144,7 +165,12 @@ List<ZipEntry> readZip(Uint8List bytes) {
     final extraLen = b.getUint16(p + 30, Endian.little);
     final commentLen = b.getUint16(p + 32, Endian.little);
     final local = b.getUint32(p + 42, Endian.little);
-    final name = utf8.decode(bytes.sublist(p + 46, p + 46 + nameLen));
+    final name = utf8.decode(bytes.sublist(p + 46, p + 46 + nameLen),
+        allowMalformed: true);
+    if (where != null && !where(name)) {
+      p += 46 + nameLen + extraLen + commentLen;
+      continue;
+    }
     final lNameLen = b.getUint16(local + 26, Endian.little);
     final lExtraLen = b.getUint16(local + 28, Endian.little);
     final start = local + 30 + lNameLen + lExtraLen;
